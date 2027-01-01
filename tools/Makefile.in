@@ -1939,15 +1939,12 @@ uninstall-am: uninstall-binPROGRAMS uninstall-binSCRIPTS \
 @HAVE_W32_SYSTEM_TRUE@gpg-wks-client-w32info.o     : gpg-wks-client.w32-manifest \
 @HAVE_W32_SYSTEM_TRUE@                                                     ../common/w32info-rc.h
 
-# Instead of a symlink we install a simple wrapper script for the new
-# gpg-wks-client location.  We assume bin is a sibling of libexec.
+# For who looks for gpg-wks-client at its old location.
 install-exec-local:
 	$(mkinstalldirs) $(DESTDIR)$(libexecdir)
 	(set -e ;\
 	 if [ "$(libexecdir)" != "$(bindir)" ]; then \
-	   printf '#!/bin/sh\nexec "$(bindir)/gpg-wks-client" "$$@"\n' \
-	          > $(DESTDIR)$(libexecdir)/gpg-wks-client ;\
-	   chmod +x $(DESTDIR)$(libexecdir)/gpg-wks-client ;\
+	   $(LN_S) -f "$(bindir)/gpg-wks-client" $(DESTDIR)$(libexecdir) ;\
 	 fi )
 
 uninstall-local:

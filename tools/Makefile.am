@@ -240,15 +240,12 @@ t_mime_maker_LDADD = $(t_common_ldadd)
 
 
 
-# Instead of a symlink we install a simple wrapper script for the new
-# gpg-wks-client location.  We assume bin is a sibling of libexec.
+# For who looks for gpg-wks-client at its old location.
 install-exec-local:
 	$(mkinstalldirs) $(DESTDIR)$(libexecdir)
 	(set -e ;\
 	 if [ "$(libexecdir)" != "$(bindir)" ]; then \
-	   printf '#!/bin/sh\nexec "$(bindir)/gpg-wks-client" "$$@"\n' \
-	          > $(DESTDIR)$(libexecdir)/gpg-wks-client ;\
-	   chmod +x $(DESTDIR)$(libexecdir)/gpg-wks-client ;\
+	   $(LN_S) -f "$(bindir)/gpg-wks-client" $(DESTDIR)$(libexecdir) ;\
 	 fi )
 
 uninstall-local:
