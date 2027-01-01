@@ -40,6 +40,7 @@
 #include "filter.h"
 #include "main.h"
 #include "options.h"
+#include "../common/module.h"
 
 
 #ifdef __riscos__
@@ -50,8 +51,31 @@
 
 
 
-int compress_filter_bz2( void *opaque, int control,
-			 IOBUF a, byte *buf, size_t *ret_len);
+GNUPG_MODULE_NOTE ("bzip2", "Messages compressed with BZIP2",
+                   "libgnupg-bzip2.so");
+
+typedef int (*compress_filter_t) (void *opaque, int control,
+                                  IOBUF a, byte *buf, size_t *ret_len);
+
+/* Return compress_filter_bz2, which is in a library of its own; NULL if
+ * that isn't installed, which is logged as an error if FEATURE is given.  */
+static compress_filter_t
+get_bz2_filter (const char *feature)
+{
+  static compress_filter_t filter;
+
+  if (!filter)
+    filter = (compress_filter_t)gnupg_load_module ("libgnupg-bzip2.so",
+                                                   "compress_filter_bz2",
+                                                   feature);
+  return filter;
+}
+
+int
+have_compress_bz2 (void)
+{
+  return !!get_bz2_filter (NULL);
+}
 
 #ifdef HAVE_ZIP
 static void
@@ -315,7 +339,11 @@ handle_compressed (ctrl_t ctrl, void *procctx, PKT_compressed *cd,
     int rc;
 
     if(check_compress_algo(cd->algorithm))
-      return GPG_ERR_COMPR_ALGO;
+      {
+        if (cd->algorithm == COMPRESS_ALGO_BZIP2)
+          get_bz2_filter ("BZIP2");
+        return GPG_ERR_COMPR_ALGO;
+      }
     if(cd->algorithm) {
         compress_filter_context_t *cfx;
 
@@ -365,12 +393,11 @@ push_compress_filter2(IOBUF out,compress_filter_context_t *zfx,
       break;
 #endif
 
-#ifdef HAVE_BZIP2
     case COMPRESS_ALGO_BZIP2:
-      iobuf_push_filter2(out,compress_filter_bz2,zfx,rel);
+      /* (check_compress_algo has said that it is there.)  */
+      iobuf_push_filter2 (out, get_bz2_filter ("BZIP2"), zfx, rel);
       err = 0;
       break;
-#endif
 
     default:
       BUG();

@@ -23,10 +23,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#ifdef HAVE_LIBREADLINE
-# define GNUPG_LIBREADLINE_H_INCLUDED
-# include <readline/readline.h>
-#endif /*HAVE_LIBREADLINE*/
 
 #define INCLUDED_BY_MAIN_MODULE 1
 
@@ -148,9 +144,7 @@ static const char *changeuser;
 static void show_keysize_warning (void);
 static gpg_error_t dispatch_command (card_info_t info, const char *command);
 static void interactive_loop (void);
-#ifdef HAVE_LIBREADLINE
 static char **command_completion (const char *text, int start, int end);
-#endif /*HAVE_LIBREADLINE*/
 
 
 
@@ -4380,7 +4374,6 @@ interactive_loop (void)
   xfree (answer);
 }
 
-#ifdef HAVE_LIBREADLINE
 /* Helper function for readline's command completion. */
 static char *
 command_generator (const char *text, int state)
@@ -4418,12 +4411,9 @@ command_completion (const char *text, int start, int end)
    * If not, just do nothing for now.  The support for help completion
    * needs to be more smarter. */
   if (!start)
-    return rl_completion_matches (text, command_generator);
-  else if (start == 5 && !ascii_strncasecmp (rl_line_buffer, "help ", 5))
-    return rl_completion_matches (text, command_generator);
+    return tty_completion_matches (text, command_generator);
+  else if (start == 5 && !ascii_strncasecmp (tty_line_buffer (), "help ", 5))
+    return tty_completion_matches (text, command_generator);
 
-  rl_attempted_completion_over = 1;
-
-  return NULL;
+  return tty_completion_matches (text, NULL);
 }
-#endif /*HAVE_LIBREADLINE*/

@@ -56,16 +56,11 @@ void tty_kill_prompt (void);
 int tty_get_answer_is_yes (const char *prompt);
 int tty_no_terminal (int onoff);
 
-#ifdef HAVE_LIBREADLINE
 void tty_enable_completion (rl_completion_func_t *completer);
 void tty_disable_completion (void);
-#else
-/* Use a macro to stub out these functions since a macro has no need
-   to typedef a "rl_completion_func_t" which would be undefined
-   without readline. */
-#define tty_enable_completion(x)
-#define tty_disable_completion()
-#endif
+char **tty_completion_matches (const char *text,
+                               char *(*generator) (const char *, int));
+const char *tty_line_buffer (void);
 int tty_read_history (const char *filename, int nlines);
 int tty_write_history (const char *filename);
 void tty_cleanup_after_signal (void);

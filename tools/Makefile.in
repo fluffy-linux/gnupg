@@ -210,8 +210,7 @@ gpg_auth_DEPENDENCIES = $(common_libs) $(am__DEPENDENCIES_1) \
 am_gpg_card_OBJECTS = gpg-card.$(OBJEXT) card-call-scd.$(OBJEXT) \
 	card-keys.$(OBJEXT) card-yubikey.$(OBJEXT) card-misc.$(OBJEXT)
 gpg_card_OBJECTS = $(am_gpg_card_OBJECTS)
-gpg_card_DEPENDENCIES = ../common/libgpgrl.a $(common_libs) \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
+gpg_card_DEPENDENCIES = $(common_libs) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(gpg_card_rc_objs)
@@ -227,8 +226,7 @@ gpg_check_pattern_LINK = $(CCLD) $(gpg_check_pattern_CFLAGS) $(CFLAGS) \
 	$(AM_LDFLAGS) $(LDFLAGS) -o $@
 am_gpg_connect_agent_OBJECTS = gpg-connect-agent.$(OBJEXT)
 gpg_connect_agent_OBJECTS = $(am_gpg_connect_agent_OBJECTS)
-gpg_connect_agent_DEPENDENCIES = ../common/libgpgrl.a $(common_libs) \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
+gpg_connect_agent_DEPENDENCIES = $(common_libs) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(gpg_connect_agent_rc_objs)
@@ -702,6 +700,10 @@ AM_CPPFLAGS = -DREGEXP_PREFIX=gnupg_ -DLOCALEDIR=\"$(localedir)\" \
 	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
 # There is no option of configure for this one: make gpgsm_pgm=PATH.
 gpgsm_pgm = $(bindir)/gpgsm
+
+# How a library of common/module.h is linked.  An automake "program", for
+# there is no libtool here.
+module_ldflags = -shared -Wl,-soname,$@
 resource_objs = 
 
 # Convenience macros
@@ -746,10 +748,10 @@ gpgparsemail_LDADD =
 watchgnupg_SOURCES = watchgnupg.c
 watchgnupg_LDADD = $(NETLIBS)
 gpg_connect_agent_SOURCES = gpg-connect-agent.c
-gpg_connect_agent_LDADD = ../common/libgpgrl.a $(common_libs) \
+gpg_connect_agent_LDADD = $(common_libs) \
 	                  $(LIBASSUAN_LIBS) $(LIBGCRYPT_LIBS) \
                           $(GPG_ERROR_LIBS) \
-                          $(LIBREADLINE) $(LIBINTL) $(NETLIBS) $(LIBICONV) \
+                          $(LIBINTL) $(NETLIBS) $(LIBICONV) \
                           $(gpg_connect_agent_rc_objs)
 
 gpg_card_SOURCES = \
@@ -761,10 +763,10 @@ gpg_card_SOURCES = \
 	card-misc.c
 
 gpg_card_LDADD = \
-	../common/libgpgrl.a $(common_libs) \
+	$(common_libs) \
 	$(LIBASSUAN_LIBS) $(LIBGCRYPT_LIBS) \
 	$(GPG_ERROR_LIBS) \
-        $(LIBREADLINE) $(LIBINTL) $(NETLIBS) $(LIBICONV) \
+        $(LIBINTL) $(NETLIBS) $(LIBICONV) \
         $(gpg_card_rc_objs)
 
 gpg_check_pattern_SOURCES = gpg-check-pattern.c
@@ -1954,7 +1956,7 @@ uninstall-local:
 
 # Make sure that all libs are build before we use them.  This is
 # important for things like make -j2.
-$(PROGRAMS): $(common_libs) $(pwquery_libs) ../common/libgpgrl.a
+$(PROGRAMS): $(common_libs) $(pwquery_libs)
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

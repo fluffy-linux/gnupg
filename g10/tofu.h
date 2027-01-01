@@ -139,4 +139,29 @@ void tofu_closedbs (ctrl_t ctrl);
  * to update its world view.  */
 gpg_error_t tofu_notice_key_changed (ctrl_t ctrl, kbnode_t kb);
 
+/* The functions above that gpg calls through tofu-module.c, as tofu.c,
+ * in its library, has them.  */
+struct tofu_functions_s
+{
+  const char *(*policy_str) (enum tofu_policy policy);
+  gpg_error_t (*register_signature) (ctrl_t ctrl, PKT_public_key *pk,
+                                     strlist_t user_id_list,
+                                     const byte *sigs_digest,
+                                     int sigs_digest_len,
+                                     time_t sig_time, const char *origin);
+  gpg_error_t (*register_encryption) (ctrl_t ctrl, PKT_public_key *pk,
+                                      strlist_t user_id_list, int may_ask);
+  gpg_error_t (*write_tfs_record) (ctrl_t ctrl, estream_t fp,
+                                   PKT_public_key *pk, const char *user_id);
+  int (*get_validity) (ctrl_t ctrl, PKT_public_key *pk,
+                       strlist_t user_id_list, int may_ask);
+  gpg_error_t (*set_policy) (ctrl_t ctrl, kbnode_t kb,
+                             enum tofu_policy policy);
+  gpg_error_t (*get_policy) (ctrl_t ctrl, PKT_public_key *pk,
+                             PKT_user_id *user_id, enum tofu_policy *policy);
+  void (*end_batch_update) (ctrl_t ctrl);
+  void (*closedbs) (ctrl_t ctrl);
+  gpg_error_t (*notice_key_changed) (ctrl_t ctrl, kbnode_t kb);
+};
+
 #endif /*G10_TOFU_H*/

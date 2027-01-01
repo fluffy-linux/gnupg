@@ -66,6 +66,7 @@
 #include "ttyio.h"
 #include "i18n.h"
 #include "common-defs.h"
+#include "module.h"
 
 #define CONTROL_D ('D' - 'A' + 1)
 
@@ -93,14 +94,35 @@ static int no_terminal;
     static int restore_termios;
 #endif
 
-/* Hooks set by gpgrlhelp.c if required. */
-static void (*my_rl_set_completer) (rl_completion_func_t *);
-static void (*my_rl_inhibit_completion) (int);
-static void (*my_rl_cleanup_after_signal) (void);
-static void (*my_rl_init_stream) (FILE *);
-static char *(*my_rl_readline) (const char*);
-static void (*my_rl_add_history) (const char*);
-static int (*my_rl_rw_history)(const char *, int, int);
+/* The functions of gpgrlhelp.c, if the program wants them and they have
+ * been looked for and are installed.  */
+static int want_rl;
+static const struct gnupg_rl_hooks_s *rl;
+
+GNUPG_MODULE_NOTE ("readline", "Line editing and completion of commands",
+                   "libgnupg-readline.so");
+
+/* Have line editing with readline, if it is installed.  This should be
+ * called as early as possible by a program that wants it.  */
+void
+gnupg_rl_initialize (void)
+{
+  want_rl = 1;
+}
+
+/* Return true if there is readline.  It is looked for once, when the
+ * program first has use for it.  */
+static int
+have_rl (void)
+{
+  if (want_rl)
+    {
+      want_rl = 0;
+      rl = gnupg_load_module ("libgnupg-readline.so", "gnupg_rl_hooks", NULL);
+    }
+  return !!rl;
+}
+
 
 /* This is a wrapper around ttyname so that we can use it even when
    the standard streams are redirected.  It figures the name out the
@@ -192,8 +214,8 @@ init_ttyfp(void)
       log_error ("cannot open '%s': %s\n", tty_get_ttyname (), strerror(errno));
       exit (2);
     }
-  if (my_rl_init_stream)
-    my_rl_init_stream (ttyfp);
+  if (have_rl ())
+    rl->init_stream (ttyfp);
 #endif /* Unix */
 
 #ifdef HAVE_TCGETATTR
@@ -586,7 +608,7 @@ do_get (const char *prompt, int hidden)
 char *
 tty_get( const char *prompt )
 {
-  if (!batchmode && !no_terminal && my_rl_readline && my_rl_add_history)
+  if (!batchmode && !no_terminal && have_rl ())
     {
       char *line;
       char *buf;
@@ -596,7 +618,7 @@ tty_get( const char *prompt )
 
       last_prompt_len = 0;
 
-      line = my_rl_readline (prompt?prompt:"");
+      line = rl->readline (prompt?prompt:"");
 
       /* We need to copy it to memory controlled by our malloc
          implementations; further we need to convert an EOF to our
@@ -607,7 +629,7 @@ tty_get( const char *prompt )
           strcpy (buf, line);
           trim_spaces (buf);
           if (strlen (buf) > 2 )
-            my_rl_add_history (line); /* Note that we test BUF but add LINE. */
+            rl->add_history (line); /* Note that we test BUF but add LINE. */
           free (line);
         }
       else
@@ -692,26 +714,6 @@ tty_get_answer_is_yes( const char *prompt )
 }
 
 
-/* Called by gnupg_rl_initialize to setup the readline support. */
-void
-tty_private_set_rl_hooks (void (*init_stream) (FILE *),
-                          void (*set_completer) (rl_completion_func_t*),
-                          void (*inhibit_completion) (int),
-                          void (*cleanup_after_signal) (void),
-                          char *(*readline_fun) (const char*),
-                          void (*add_history_fun) (const char*),
-                          int (*rw_history_fun)(const char *, int, int))
-{
-  my_rl_init_stream = init_stream;
-  my_rl_set_completer = set_completer;
-  my_rl_inhibit_completion = inhibit_completion;
-  my_rl_cleanup_after_signal = cleanup_after_signal;
-  my_rl_readline = readline_fun;
-  my_rl_add_history = add_history_fun;
-  my_rl_rw_history = rw_history_fun;
-}
-
-
 /* Read the history from FILENAME or limit the size of the history.
  * If FILENAME is NULL and NLINES is zero the current history is
  * cleared.  Returns 0 on success or -1 on error and sets ERRNO.  No
@@ -721,10 +723,10 @@ tty_read_history (const char *filename, int nlines)
 {
   int rc;
 
-  if (!my_rl_rw_history)
+  if (!have_rl ())
     return 0;
 
-  rc = my_rl_rw_history (filename, 0, nlines);
+  rc = rl->rw_history (filename, 0, nlines);
   if (rc && gpg_err_code_from_syserror () == GPG_ERR_ENOENT)
     rc = 0;
 
@@ -738,38 +740,53 @@ tty_read_history (const char *filename, int nlines)
 int
 tty_write_history (const char *filename)
 {
-  if (!my_rl_rw_history)
+  if (!have_rl ())
     return 0;
 
-  return my_rl_rw_history (filename, 1, 0);
+  return rl->rw_history (filename, 1, 0);
 }
 
 
-#ifdef HAVE_LIBREADLINE
 void
 tty_enable_completion (rl_completion_func_t *completer)
 {
-  if (no_terminal || !my_rl_set_completer )
+  if (no_terminal || !have_rl ())
     return;
 
   if (!initialized)
     init_ttyfp();
 
-  my_rl_set_completer (completer);
+  rl->set_completer (completer);
 }
 
 void
 tty_disable_completion (void)
 {
-  if (no_terminal || !my_rl_inhibit_completion)
+  if (no_terminal || !have_rl ())
     return;
 
   if (!initialized)
     init_ttyfp();
 
-  my_rl_inhibit_completion (1);
+  rl->inhibit_completion (1);
 }
-#endif /* HAVE_LIBREADLINE */
+
+/* For a completer given to tty_enable_completion: the matches for TEXT
+ * that GENERATOR, as readline calls it, makes.  With NULL for GENERATOR
+ * there are none.  */
+char **
+tty_completion_matches (const char *text,
+                        char *(*generator) (const char *, int))
+{
+  return rl->completion_matches (text, generator);
+}
+
+/* For a completer: the line as it is so far.  */
+const char *
+tty_line_buffer (void)
+{
+  return rl->line_buffer ();
+}
 
 void
 tty_cleanup_after_signal (void)
@@ -782,6 +799,6 @@ tty_cleanup_after_signal (void)
 void
 tty_cleanup_rl_after_signal (void)
 {
-  if (my_rl_cleanup_after_signal)
-    my_rl_cleanup_after_signal ();
+  if (rl)
+    rl->cleanup_after_signal ();
 }

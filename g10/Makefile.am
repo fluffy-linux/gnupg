@@ -47,12 +47,6 @@ endif
 TESTS_ENVIRONMENT = \
 	abs_top_srcdir=$(abs_top_srcdir)
 
-if ENABLE_BZIP2_SUPPORT
-bzip2_source = compress-bz2.c
-else
-bzip2_source =
-endif
-
 if ENABLE_CARD_SUPPORT
 card_source = card-util.c
 else
@@ -66,7 +60,7 @@ trust_source = trustdb.c trustdb.h tdbdump.c tdbio.c tdbio.h
 endif
 
 if USE_TOFU
-tofu_source = tofu.h tofu.c gpgsql.c gpgsql.h
+tofu_source = tofu.h tofu-module.c
 else
 tofu_source =
 endif
@@ -80,12 +74,29 @@ gpg-w32info.o  : gpg.w32-manifest   ../common/w32info-rc.h
 gpgv-w32info.o : gpgv.w32-manifest  ../common/w32info-rc.h
 endif
 
+# What alone uses libbz2 and SQLite: see ../common/module.h.
+modulesdir = $(libdir)
+modules_PROGRAMS =
+if ENABLE_BZIP2_SUPPORT
+modules_PROGRAMS += libgnupg-bzip2.so
+endif
+if USE_TOFU
+modules_PROGRAMS += libgnupg-tofu.so
+endif
+libgnupg_bzip2_so_SOURCES = compress-bz2.c
+libgnupg_bzip2_so_CFLAGS = $(AM_CFLAGS) -fPIC
+libgnupg_bzip2_so_LDFLAGS = $(module_ldflags)
+libgnupg_bzip2_so_LDADD = $(ZLIBS) $(LIBGCRYPT_LIBS) $(GPG_ERROR_LIBS)
+libgnupg_tofu_so_SOURCES = tofu.h tofu.c gpgsql.c gpgsql.h
+libgnupg_tofu_so_CFLAGS = $(AM_CFLAGS) -fPIC -fvisibility=hidden
+libgnupg_tofu_so_LDFLAGS = $(module_ldflags)
+libgnupg_tofu_so_LDADD = $(SQLITE3_LIBS) $(LIBGCRYPT_LIBS) $(GPG_ERROR_LIBS)
+
 common_source =  \
 	      gpg.h             \
 	      dek.h             \
 	      build-packet.c	\
 	      compress.c	\
-	      $(bzip2_source)	\
 	      filter.h		\
 	      free-packet.c	\
 	      getkey.c		\
@@ -158,16 +169,17 @@ gpgv_SOURCES = gpgv.c           \
 	      $(common_source)  \
 	      verify.c
 
-LDADD =  $(needed_libs) ../common/libgpgrl.a \
+LDADD =  $(needed_libs) \
          $(ZLIBS) $(LIBINTL) $(CAPLIBS)
-gpg_LDADD = $(LDADD) $(SQLITE3_LIBS) $(LIBGCRYPT_LIBS) $(LIBREADLINE) \
+gpg_LDADD = $(LDADD) $(LIBGCRYPT_LIBS) \
              $(LIBASSUAN_LIBS) $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(NETLIBS) \
 	     $(LIBICONV) $(gpg_rc_objs)
-gpg_LDFLAGS =
+# (The modules use functions of the program that opens them.)
+gpg_LDFLAGS = -rdynamic
 gpgv_LDADD = $(LDADD) $(LIBGCRYPT_LIBS) \
 	      $(LIBASSUAN_LIBS) $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(NETLIBS) \
 	      $(LIBICONV) $(gpgv_rc_objs)
-gpgv_LDFLAGS =
+gpgv_LDFLAGS = -rdynamic
 
 
 t_common_ldadd =
@@ -194,7 +206,7 @@ t_keyid_LDADD = $(LDADD) $(LIBGCRYPT_LIBS) \
 	      $(LIBICONV) $(t_common_ldadd)
 
 
-$(PROGRAMS): $(needed_libs) ../common/libgpgrl.a
+$(PROGRAMS): $(needed_libs)
 
 
 install-data-local:

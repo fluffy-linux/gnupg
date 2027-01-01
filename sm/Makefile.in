@@ -499,6 +499,10 @@ AM_CPPFLAGS = -DKEYBOX_WITH_X509=1 -DLOCALEDIR=\"$(localedir)\" \
 	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
 # There is no option of configure for this one: make gpgsm_pgm=PATH.
 gpgsm_pgm = $(bindir)/gpgsm
+
+# How a library of common/module.h is linked.  An automake "program", for
+# there is no libtool here.
+module_ldflags = -shared -Wl,-soname,$@
 resource_objs = $(am__append_10)
 
 # Convenience macros
@@ -533,9 +537,9 @@ gpgsm_SOURCES = \
 	passphrase.c passphrase.h
 
 common_libs = ../kbx/libkeybox509.a $(libcommonpth)
-gpgsm_LDADD = $(common_libs) ../common/libgpgrl.a \
+gpgsm_LDADD = $(common_libs) \
               $(LIBGCRYPT_LIBS) $(KSBA_LIBS) $(LIBASSUAN_LIBS) \
-              $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(LIBREADLINE) $(LIBINTL) \
+              $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(LIBINTL) \
 	      $(LIBICONV) $(resource_objs) $(NETLIBS)
 
 gpgsm_LDFLAGS = 

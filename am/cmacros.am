@@ -64,6 +64,10 @@ endif
 gpgsm_pgm = $(bindir)/gpgsm
 AM_CPPFLAGS += -DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
 
+# How a library of common/module.h is linked.  An automake "program", for
+# there is no libtool here.
+module_ldflags = -shared -Wl,-soname,$@
+
 if HAVE_W32_SYSTEM
 .rc.o:
 	$(WINDRES) $(DEFAULT_INCLUDES) $(INCLUDES) "$<" "$@"

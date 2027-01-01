@@ -3626,69 +3626,6 @@ tofu_register_encryption (ctrl_t ctrl,
 }
 
 
-/* Combine a trust level returned from the TOFU trust model with a
-   trust level returned by the PGP trust model.  This is primarily of
-   interest when the trust model is tofu+pgp (TM_TOFU_PGP).
-
-   This function ors together the upper bits (the values not covered
-   by TRUST_MASK, i.e., TRUST_FLAG_REVOKED, etc.).  */
-int
-tofu_wot_trust_combine (int tofu_base, int wot_base)
-{
-  int tofu = tofu_base & TRUST_MASK;
-  int wot = wot_base & TRUST_MASK;
-  int upper = (tofu_base & ~TRUST_MASK) | (wot_base & ~TRUST_MASK);
-
-  log_assert (tofu == TRUST_UNKNOWN
-              || tofu == TRUST_EXPIRED
-              || tofu == TRUST_UNDEFINED
-              || tofu == TRUST_NEVER
-              || tofu == TRUST_MARGINAL
-              || tofu == TRUST_FULLY
-              || tofu == TRUST_ULTIMATE);
-  log_assert (wot == TRUST_UNKNOWN
-              || wot == TRUST_EXPIRED
-              || wot == TRUST_UNDEFINED
-              || wot == TRUST_NEVER
-              || wot == TRUST_MARGINAL
-              || wot == TRUST_FULLY
-              || wot == TRUST_ULTIMATE);
-
-  /* We first consider negative trust policies.  These trump positive
-     trust policies.  */
-  if (tofu == TRUST_NEVER || wot == TRUST_NEVER)
-    /* TRUST_NEVER trumps everything else.  */
-    return upper | TRUST_NEVER;
-  if (tofu == TRUST_EXPIRED || wot == TRUST_EXPIRED)
-    /* TRUST_EXPIRED trumps everything but TRUST_NEVER.  */
-    return upper | TRUST_EXPIRED;
-
-  /* Now we only have positive or neutral trust policies.  We take
-     the max.  */
-  if (tofu == TRUST_ULTIMATE)
-    return upper | TRUST_ULTIMATE | TRUST_FLAG_TOFU_BASED;
-  if (wot == TRUST_ULTIMATE)
-    return upper | TRUST_ULTIMATE;
-
-  if (tofu == TRUST_FULLY)
-    return upper | TRUST_FULLY | TRUST_FLAG_TOFU_BASED;
-  if (wot == TRUST_FULLY)
-    return upper | TRUST_FULLY;
-
-  if (tofu == TRUST_MARGINAL)
-    return upper | TRUST_MARGINAL | TRUST_FLAG_TOFU_BASED;
-  if (wot == TRUST_MARGINAL)
-    return upper | TRUST_MARGINAL;
-
-  if (tofu == TRUST_UNDEFINED)
-    return upper | TRUST_UNDEFINED | TRUST_FLAG_TOFU_BASED;
-  if (wot == TRUST_UNDEFINED)
-    return upper | TRUST_UNDEFINED;
-
-  return upper | TRUST_UNKNOWN;
-}
-
-
 /* Write a "tfs" record for a --with-colons listing.  */
 gpg_error_t
 tofu_write_tfs_record (ctrl_t ctrl, estream_t fp,
@@ -4038,3 +3975,20 @@ tofu_notice_key_changed (ctrl_t ctrl, kbnode_t kb)
     return gpg_error (GPG_ERR_GENERAL);
   return 0;
 }
+
+
+/* All that gpg has of this library.  */
+__attribute__ ((visibility ("default")))
+const struct tofu_functions_s gnupg_tofu_functions =
+  {
+    tofu_policy_str,
+    tofu_register_signature,
+    tofu_register_encryption,
+    tofu_write_tfs_record,
+    tofu_get_validity,
+    tofu_set_policy,
+    tofu_get_policy,
+    tofu_end_batch_update,
+    tofu_closedbs,
+    tofu_notice_key_changed
+  };

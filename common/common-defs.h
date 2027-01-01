@@ -37,14 +37,21 @@
 #endif
 
 
-/*-- ttyio.c --*/
-void tty_private_set_rl_hooks (void (*init_stream) (FILE *),
-                               void (*set_completer) (rl_completion_func_t*),
-                               void (*inhibit_completion) (int),
-                               void (*cleanup_after_signal) (void),
-                               char *(*readline_fun) (const char*),
-                               void (*add_history_fun) (const char*),
-                               int (*rw_history_fun)(const char *, int, int));
+/*-- gpgrlhelp.c --*/
+/* What ttyio.c has of readline, by the library that gpgrlhelp.c makes.  */
+struct gnupg_rl_hooks_s
+{
+  void (*init_stream) (FILE *);
+  void (*set_completer) (rl_completion_func_t *);
+  void (*inhibit_completion) (int);
+  char **(*completion_matches) (const char *,
+                                char *(*generator) (const char *, int));
+  const char *(*line_buffer) (void);
+  void (*cleanup_after_signal) (void);
+  char *(*readline) (const char *);
+  void (*add_history) (const char *);
+  int (*rw_history) (const char *, int, int);
+};
 
 
 

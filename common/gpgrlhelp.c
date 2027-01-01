@@ -27,28 +27,24 @@
  * along with this program; if not, see <https://www.gnu.org/licenses/>.
  */
 
-/* This module may by used by applications to initializes readline
-   support.  It is required so that we can have hooks in other parts
-   of libcommon without actually requiring to link against
-   libreadline.  It works along with ttyio.c which is a proper part of
-   libcommon. */
+/* ttyio.c is a proper part of libcommon.  What it has of readline is
+   here, in a library of its own, libgnupg-readline.so: ttyio.c opens it
+   for a program that has called gnupg_rl_initialize, which so has line
+   editing if the library is installed and needs no readline.  */
 
 #include <config.h>
 #include <stdlib.h>
 #include <stddef.h>
 
-#ifdef HAVE_LIBREADLINE
 #define GNUPG_LIBREADLINE_H_INCLUDED
 #include <stdio.h>
 #include <readline/readline.h>
 #include <readline/history.h>
-#endif
 
 #include "util.h"
 #include "common-defs.h"
 
 
-#ifdef HAVE_LIBREADLINE
 static void
 set_completer (rl_completion_func_t *completer)
 {
@@ -62,6 +58,24 @@ inhibit_completion (int value)
   rl_inhibit_completion = value;
 }
 
+/* The matches for TEXT by GENERATOR, or that there are none, and no file
+ * names either, if GENERATOR is NULL.  */
+static char **
+completion_matches (const char *text, char *(*generator) (const char *, int))
+{
+  if (generator)
+    return rl_completion_matches (text, generator);
+
+  rl_attempted_completion_over = 1;
+  return NULL;
+}
+
+static const char *
+line_buffer (void)
+{
+  return rl_line_buffer;
+}
+
 static void
 cleanup_after_signal (void)
 {
@@ -72,6 +86,7 @@ cleanup_after_signal (void)
 static void
 init_stream (FILE *fp)
 {
+  rl_readline_name = GNUPG_NAME;
   rl_catch_signals = 0;
   rl_instream = rl_outstream = fp;
   rl_inhibit_completion = 1;
@@ -143,22 +158,16 @@ read_write_history (const char *filename, int write_mode, int nlines)
   return 0;
 }
 
-#endif /*HAVE_LIBREADLINE*/
 
-
-/* Initialize our readline code.  This should be called as early as
- * possible as it is actually a constructor.  */
-void
-gnupg_rl_initialize (void)
-{
-#ifdef HAVE_LIBREADLINE
-  tty_private_set_rl_hooks (init_stream,
-                            set_completer,
-                            inhibit_completion,
-                            cleanup_after_signal,
-                            readline,
-                            add_history,
-                            read_write_history);
-  rl_readline_name = GNUPG_NAME;
-#endif
-}
+const struct gnupg_rl_hooks_s gnupg_rl_hooks =
+  {
+    init_stream,
+    set_completer,
+    inhibit_completion,
+    completion_matches,
+    line_buffer,
+    cleanup_after_signal,
+    readline,
+    add_history,
+    read_write_history
+  };

@@ -25,10 +25,6 @@
 #include <string.h>
 #include <errno.h>
 #include <ctype.h>
-#ifdef HAVE_LIBREADLINE
-# define GNUPG_LIBREADLINE_H_INCLUDED
-# include <readline/readline.h>
-#endif
 
 #include "gpg.h"
 #include "options.h"
@@ -1496,7 +1492,6 @@ static struct
 
 
 
-#ifdef HAVE_LIBREADLINE
 
 /*
    These two functions are used by readline for command completion.
@@ -1537,13 +1532,10 @@ keyedit_completion (const char *text, int start, int end)
   (void) end;
 
   if (start == 0)
-    return rl_completion_matches (text, command_generator);
+    return tty_completion_matches (text, command_generator);
 
-  rl_attempted_completion_over = 1;
-
-  return NULL;
+  return tty_completion_matches (text, NULL);
 }
-#endif /* HAVE_LIBREADLINE */
 
 
 
@@ -1671,9 +1663,7 @@ keyedit_menu (ctrl_t ctrl, const char *username, strlist_t locusr,
 	    }
 	  if (!have_commands)
 	    {
-#ifdef HAVE_LIBREADLINE
 	      tty_enable_completion (keyedit_completion);
-#endif
 	      answer = cpr_get_no_help ("keyedit.prompt", GPG_NAME "> ");
 	      cpr_kill_prompt ();
 	      tty_disable_completion ();

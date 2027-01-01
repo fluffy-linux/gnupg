@@ -145,8 +145,11 @@ host_triplet = @host@
 @GNUPG_DIRMNGR_LDAP_PGM_TRUE@am__append_8 = -DGNUPG_DEFAULT_DIRMNGR_LDAP="\"@GNUPG_DIRMNGR_LDAP_PGM@\""
 @GNUPG_KEYBOXD_PGM_TRUE@am__append_9 = -DGNUPG_DEFAULT_KEYBOXD="\"@GNUPG_KEYBOXD_PGM@\""
 bin_PROGRAMS = gpg$(EXEEXT) gpgv$(EXEEXT)
-noinst_PROGRAMS = $(am__EXEEXT_1)
-@DISABLE_TESTS_FALSE@TESTS = $(am__EXEEXT_1)
+noinst_PROGRAMS = $(am__EXEEXT_3)
+@DISABLE_TESTS_FALSE@TESTS = $(am__EXEEXT_3)
+modules_PROGRAMS = $(am__EXEEXT_1) $(am__EXEEXT_2)
+@ENABLE_BZIP2_SUPPORT_TRUE@am__append_10 = libgnupg-bzip2.so
+@USE_TOFU_TRUE@am__append_11 = libgnupg-tofu.so
 subdir = g10
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/autobuild.m4 \
@@ -169,43 +172,44 @@ mkinstalldirs = $(SHELL) $(top_srcdir)/build-aux/mkinstalldirs
 CONFIG_HEADER = $(top_builddir)/config.h
 CONFIG_CLEAN_FILES = gpg.w32-manifest gpgv.w32-manifest
 CONFIG_CLEAN_VPATH_FILES =
-am__installdirs = "$(DESTDIR)$(bindir)"
-am__EXEEXT_1 = t-rmd160$(EXEEXT) t-keydb$(EXEEXT) \
+am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(modulesdir)"
+@ENABLE_BZIP2_SUPPORT_TRUE@am__EXEEXT_1 = libgnupg-bzip2.so$(EXEEXT)
+@USE_TOFU_TRUE@am__EXEEXT_2 = libgnupg-tofu.so$(EXEEXT)
+am__EXEEXT_3 = t-rmd160$(EXEEXT) t-keydb$(EXEEXT) \
 	t-keydb-get-keyblock$(EXEEXT) t-stutter$(EXEEXT) \
 	t-keyid$(EXEEXT)
-PROGRAMS = $(bin_PROGRAMS) $(noinst_PROGRAMS)
+PROGRAMS = $(bin_PROGRAMS) $(modules_PROGRAMS) $(noinst_PROGRAMS)
 am__gpg_SOURCES_DIST = gpg.c keyedit.c keyedit.h server.c gpg.h dek.h \
-	build-packet.c compress.c compress-bz2.c filter.h \
-	free-packet.c getkey.c expand-group.c keydb.h keydb-private.h \
-	call-keyboxd.c keydb.c keyring.c keyring.h seskey.c kbnode.c \
-	main.h mainproc.c armor.c mdfilter.c textfilter.c progress.c \
-	misc.c rmd160.c rmd160.h options.h openfile.c keyid.c packet.h \
-	parse-packet.c cpr.c plaintext.c sig-check.c keylist.c \
-	pkglue.c pkglue.h objcache.c objcache.h ecdh.c pkclist.c \
-	skclist.c pubkey-enc.c passphrase.c decrypt.c decrypt-data.c \
-	cipher-cfb.c cipher-aead.c encrypt.c sign.c verify.c revoke.c \
-	dearmor.c import.c export.c migrate.c delkey.c keygen.c \
-	helptext.c keyserver.c keyserver-internal.h call-dirmngr.c \
-	call-dirmngr.h photoid.c photoid.h call-agent.c call-agent.h \
-	trust.c trustdb.c trustdb.h tdbdump.c tdbio.c tdbio.h tofu.h \
-	tofu.c gpgsql.c gpgsql.h card-util.c exec.c exec.h key-clean.c \
+	build-packet.c compress.c filter.h free-packet.c getkey.c \
+	expand-group.c keydb.h keydb-private.h call-keyboxd.c keydb.c \
+	keyring.c keyring.h seskey.c kbnode.c main.h mainproc.c \
+	armor.c mdfilter.c textfilter.c progress.c misc.c rmd160.c \
+	rmd160.h options.h openfile.c keyid.c packet.h parse-packet.c \
+	cpr.c plaintext.c sig-check.c keylist.c pkglue.c pkglue.h \
+	objcache.c objcache.h ecdh.c pkclist.c skclist.c pubkey-enc.c \
+	passphrase.c decrypt.c decrypt-data.c cipher-cfb.c \
+	cipher-aead.c encrypt.c sign.c verify.c revoke.c dearmor.c \
+	import.c export.c migrate.c delkey.c keygen.c helptext.c \
+	keyserver.c keyserver-internal.h call-dirmngr.c call-dirmngr.h \
+	photoid.c photoid.h call-agent.c call-agent.h trust.c \
+	trustdb.c trustdb.h tdbdump.c tdbio.c tdbio.h tofu.h \
+	tofu-module.c card-util.c exec.c exec.h key-clean.c \
 	key-clean.h key-check.c key-check.h
-@ENABLE_BZIP2_SUPPORT_TRUE@am__objects_1 = compress-bz2.$(OBJEXT)
-am__objects_2 = build-packet.$(OBJEXT) compress.$(OBJEXT) \
-	$(am__objects_1) free-packet.$(OBJEXT) getkey.$(OBJEXT) \
-	expand-group.$(OBJEXT) call-keyboxd.$(OBJEXT) keydb.$(OBJEXT) \
-	keyring.$(OBJEXT) seskey.$(OBJEXT) kbnode.$(OBJEXT) \
-	mainproc.$(OBJEXT) armor.$(OBJEXT) mdfilter.$(OBJEXT) \
-	textfilter.$(OBJEXT) progress.$(OBJEXT) misc.$(OBJEXT) \
-	rmd160.$(OBJEXT) openfile.$(OBJEXT) keyid.$(OBJEXT) \
-	parse-packet.$(OBJEXT) cpr.$(OBJEXT) plaintext.$(OBJEXT) \
-	sig-check.$(OBJEXT) keylist.$(OBJEXT) pkglue.$(OBJEXT) \
-	objcache.$(OBJEXT) ecdh.$(OBJEXT)
-@NO_TRUST_MODELS_FALSE@am__objects_3 = trustdb.$(OBJEXT) \
+am__objects_1 = build-packet.$(OBJEXT) compress.$(OBJEXT) \
+	free-packet.$(OBJEXT) getkey.$(OBJEXT) expand-group.$(OBJEXT) \
+	call-keyboxd.$(OBJEXT) keydb.$(OBJEXT) keyring.$(OBJEXT) \
+	seskey.$(OBJEXT) kbnode.$(OBJEXT) mainproc.$(OBJEXT) \
+	armor.$(OBJEXT) mdfilter.$(OBJEXT) textfilter.$(OBJEXT) \
+	progress.$(OBJEXT) misc.$(OBJEXT) rmd160.$(OBJEXT) \
+	openfile.$(OBJEXT) keyid.$(OBJEXT) parse-packet.$(OBJEXT) \
+	cpr.$(OBJEXT) plaintext.$(OBJEXT) sig-check.$(OBJEXT) \
+	keylist.$(OBJEXT) pkglue.$(OBJEXT) objcache.$(OBJEXT) \
+	ecdh.$(OBJEXT)
+@NO_TRUST_MODELS_FALSE@am__objects_2 = trustdb.$(OBJEXT) \
 @NO_TRUST_MODELS_FALSE@	tdbdump.$(OBJEXT) tdbio.$(OBJEXT)
-@USE_TOFU_TRUE@am__objects_4 = tofu.$(OBJEXT) gpgsql.$(OBJEXT)
-@ENABLE_CARD_SUPPORT_TRUE@am__objects_5 = card-util.$(OBJEXT)
-am__objects_6 = server.$(OBJEXT) $(am__objects_2) pkclist.$(OBJEXT) \
+@USE_TOFU_TRUE@am__objects_3 = tofu-module.$(OBJEXT)
+@ENABLE_CARD_SUPPORT_TRUE@am__objects_4 = card-util.$(OBJEXT)
+am__objects_5 = server.$(OBJEXT) $(am__objects_1) pkclist.$(OBJEXT) \
 	skclist.$(OBJEXT) pubkey-enc.$(OBJEXT) passphrase.$(OBJEXT) \
 	decrypt.$(OBJEXT) decrypt-data.$(OBJEXT) cipher-cfb.$(OBJEXT) \
 	cipher-aead.$(OBJEXT) encrypt.$(OBJEXT) sign.$(OBJEXT) \
@@ -213,30 +217,21 @@ am__objects_6 = server.$(OBJEXT) $(am__objects_2) pkclist.$(OBJEXT) \
 	import.$(OBJEXT) export.$(OBJEXT) migrate.$(OBJEXT) \
 	delkey.$(OBJEXT) keygen.$(OBJEXT) helptext.$(OBJEXT) \
 	keyserver.$(OBJEXT) call-dirmngr.$(OBJEXT) photoid.$(OBJEXT) \
-	call-agent.$(OBJEXT) trust.$(OBJEXT) $(am__objects_3) \
-	$(am__objects_4) $(am__objects_5) exec.$(OBJEXT) \
+	call-agent.$(OBJEXT) trust.$(OBJEXT) $(am__objects_2) \
+	$(am__objects_3) $(am__objects_4) exec.$(OBJEXT) \
 	key-clean.$(OBJEXT) key-check.$(OBJEXT)
-am_gpg_OBJECTS = gpg.$(OBJEXT) keyedit.$(OBJEXT) $(am__objects_6)
+am_gpg_OBJECTS = gpg.$(OBJEXT) keyedit.$(OBJEXT) $(am__objects_5)
 gpg_OBJECTS = $(am_gpg_OBJECTS)
 am__DEPENDENCIES_1 =
-am__DEPENDENCIES_2 = $(needed_libs) ../common/libgpgrl.a \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
+am__DEPENDENCIES_2 = $(needed_libs) $(am__DEPENDENCIES_1) \
+	$(am__DEPENDENCIES_1)
 gpg_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
-	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(gpg_rc_objs)
 gpg_LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(gpg_LDFLAGS) $(LDFLAGS) -o \
 	$@
-am__gpgv_SOURCES_DIST = gpgv.c gpg.h dek.h build-packet.c compress.c \
-	compress-bz2.c filter.h free-packet.c getkey.c expand-group.c \
-	keydb.h keydb-private.h call-keyboxd.c keydb.c keyring.c \
-	keyring.h seskey.c kbnode.c main.h mainproc.c armor.c \
-	mdfilter.c textfilter.c progress.c misc.c rmd160.c rmd160.h \
-	options.h openfile.c keyid.c packet.h parse-packet.c cpr.c \
-	plaintext.c sig-check.c keylist.c pkglue.c pkglue.h objcache.c \
-	objcache.h ecdh.c verify.c
-am_gpgv_OBJECTS = gpgv.$(OBJEXT) $(am__objects_2) verify.$(OBJEXT)
+am_gpgv_OBJECTS = gpgv.$(OBJEXT) $(am__objects_1) verify.$(OBJEXT)
 gpgv_OBJECTS = $(am_gpgv_OBJECTS)
 gpgv_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
@@ -244,48 +239,37 @@ gpgv_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(gpgv_rc_objs)
 gpgv_LINK = $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(gpgv_LDFLAGS) $(LDFLAGS) \
 	-o $@
-am__t_keydb_SOURCES_DIST = t-keydb.c test-stubs.c gpg.h dek.h \
-	build-packet.c compress.c compress-bz2.c filter.h \
-	free-packet.c getkey.c expand-group.c keydb.h keydb-private.h \
-	call-keyboxd.c keydb.c keyring.c keyring.h seskey.c kbnode.c \
-	main.h mainproc.c armor.c mdfilter.c textfilter.c progress.c \
-	misc.c rmd160.c rmd160.h options.h openfile.c keyid.c packet.h \
-	parse-packet.c cpr.c plaintext.c sig-check.c keylist.c \
-	pkglue.c pkglue.h objcache.c objcache.h ecdh.c
+am_libgnupg_bzip2_so_OBJECTS =  \
+	libgnupg_bzip2_so-compress-bz2.$(OBJEXT)
+libgnupg_bzip2_so_OBJECTS = $(am_libgnupg_bzip2_so_OBJECTS)
+libgnupg_bzip2_so_DEPENDENCIES = $(am__DEPENDENCIES_1) \
+	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
+libgnupg_bzip2_so_LINK = $(CCLD) $(libgnupg_bzip2_so_CFLAGS) $(CFLAGS) \
+	$(libgnupg_bzip2_so_LDFLAGS) $(LDFLAGS) -o $@
+am_libgnupg_tofu_so_OBJECTS = libgnupg_tofu_so-tofu.$(OBJEXT) \
+	libgnupg_tofu_so-gpgsql.$(OBJEXT)
+libgnupg_tofu_so_OBJECTS = $(am_libgnupg_tofu_so_OBJECTS)
+libgnupg_tofu_so_DEPENDENCIES = $(am__DEPENDENCIES_1) \
+	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
+libgnupg_tofu_so_LINK = $(CCLD) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) \
+	$(libgnupg_tofu_so_LDFLAGS) $(LDFLAGS) -o $@
 am_t_keydb_OBJECTS = t-keydb.$(OBJEXT) test-stubs.$(OBJEXT) \
-	$(am__objects_2)
+	$(am__objects_1)
 t_keydb_OBJECTS = $(am_t_keydb_OBJECTS)
 t_keydb_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1)
-am__t_keydb_get_keyblock_SOURCES_DIST = t-keydb-get-keyblock.c \
-	test-stubs.c gpg.h dek.h build-packet.c compress.c \
-	compress-bz2.c filter.h free-packet.c getkey.c expand-group.c \
-	keydb.h keydb-private.h call-keyboxd.c keydb.c keyring.c \
-	keyring.h seskey.c kbnode.c main.h mainproc.c armor.c \
-	mdfilter.c textfilter.c progress.c misc.c rmd160.c rmd160.h \
-	options.h openfile.c keyid.c packet.h parse-packet.c cpr.c \
-	plaintext.c sig-check.c keylist.c pkglue.c pkglue.h objcache.c \
-	objcache.h ecdh.c
 am_t_keydb_get_keyblock_OBJECTS = t-keydb-get-keyblock.$(OBJEXT) \
-	test-stubs.$(OBJEXT) $(am__objects_2)
+	test-stubs.$(OBJEXT) $(am__objects_1)
 t_keydb_get_keyblock_OBJECTS = $(am_t_keydb_get_keyblock_OBJECTS)
 t_keydb_get_keyblock_DEPENDENCIES = $(am__DEPENDENCIES_2) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1)
-am__t_keyid_SOURCES_DIST = t-keyid.c test-stubs.c gpg.h dek.h \
-	build-packet.c compress.c compress-bz2.c filter.h \
-	free-packet.c getkey.c expand-group.c keydb.h keydb-private.h \
-	call-keyboxd.c keydb.c keyring.c keyring.h seskey.c kbnode.c \
-	main.h mainproc.c armor.c mdfilter.c textfilter.c progress.c \
-	misc.c rmd160.c rmd160.h options.h openfile.c keyid.c packet.h \
-	parse-packet.c cpr.c plaintext.c sig-check.c keylist.c \
-	pkglue.c pkglue.h objcache.c objcache.h ecdh.c
 am_t_keyid_OBJECTS = t-keyid.$(OBJEXT) test-stubs.$(OBJEXT) \
-	$(am__objects_2)
+	$(am__objects_1)
 t_keyid_OBJECTS = $(am_t_keyid_OBJECTS)
 t_keyid_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
@@ -294,16 +278,8 @@ t_keyid_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
 am_t_rmd160_OBJECTS = t-rmd160.$(OBJEXT) rmd160.$(OBJEXT)
 t_rmd160_OBJECTS = $(am_t_rmd160_OBJECTS)
 t_rmd160_DEPENDENCIES = $(am__DEPENDENCIES_1)
-am__t_stutter_SOURCES_DIST = t-stutter.c test-stubs.c gpg.h dek.h \
-	build-packet.c compress.c compress-bz2.c filter.h \
-	free-packet.c getkey.c expand-group.c keydb.h keydb-private.h \
-	call-keyboxd.c keydb.c keyring.c keyring.h seskey.c kbnode.c \
-	main.h mainproc.c armor.c mdfilter.c textfilter.c progress.c \
-	misc.c rmd160.c rmd160.h options.h openfile.c keyid.c packet.h \
-	parse-packet.c cpr.c plaintext.c sig-check.c keylist.c \
-	pkglue.c pkglue.h objcache.c objcache.h ecdh.c
 am_t_stutter_OBJECTS = t-stutter.$(OBJEXT) test-stubs.$(OBJEXT) \
-	$(am__objects_2)
+	$(am__objects_1)
 t_stutter_OBJECTS = $(am_t_stutter_OBJECTS)
 t_stutter_DEPENDENCIES = $(am__DEPENDENCIES_2) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
@@ -328,38 +304,44 @@ am__depfiles_remade = ./$(DEPDIR)/armor.Po ./$(DEPDIR)/build-packet.Po \
 	./$(DEPDIR)/call-agent.Po ./$(DEPDIR)/call-dirmngr.Po \
 	./$(DEPDIR)/call-keyboxd.Po ./$(DEPDIR)/card-util.Po \
 	./$(DEPDIR)/cipher-aead.Po ./$(DEPDIR)/cipher-cfb.Po \
-	./$(DEPDIR)/compress-bz2.Po ./$(DEPDIR)/compress.Po \
-	./$(DEPDIR)/cpr.Po ./$(DEPDIR)/dearmor.Po \
-	./$(DEPDIR)/decrypt-data.Po ./$(DEPDIR)/decrypt.Po \
-	./$(DEPDIR)/delkey.Po ./$(DEPDIR)/ecdh.Po \
-	./$(DEPDIR)/encrypt.Po ./$(DEPDIR)/exec.Po \
+	./$(DEPDIR)/compress.Po ./$(DEPDIR)/cpr.Po \
+	./$(DEPDIR)/dearmor.Po ./$(DEPDIR)/decrypt-data.Po \
+	./$(DEPDIR)/decrypt.Po ./$(DEPDIR)/delkey.Po \
+	./$(DEPDIR)/ecdh.Po ./$(DEPDIR)/encrypt.Po ./$(DEPDIR)/exec.Po \
 	./$(DEPDIR)/expand-group.Po ./$(DEPDIR)/export.Po \
 	./$(DEPDIR)/free-packet.Po ./$(DEPDIR)/getkey.Po \
-	./$(DEPDIR)/gpg.Po ./$(DEPDIR)/gpgsql.Po ./$(DEPDIR)/gpgv.Po \
-	./$(DEPDIR)/helptext.Po ./$(DEPDIR)/import.Po \
-	./$(DEPDIR)/kbnode.Po ./$(DEPDIR)/key-check.Po \
-	./$(DEPDIR)/key-clean.Po ./$(DEPDIR)/keydb.Po \
-	./$(DEPDIR)/keyedit.Po ./$(DEPDIR)/keygen.Po \
-	./$(DEPDIR)/keyid.Po ./$(DEPDIR)/keylist.Po \
-	./$(DEPDIR)/keyring.Po ./$(DEPDIR)/keyserver.Po \
-	./$(DEPDIR)/mainproc.Po ./$(DEPDIR)/mdfilter.Po \
-	./$(DEPDIR)/migrate.Po ./$(DEPDIR)/misc.Po \
-	./$(DEPDIR)/objcache.Po ./$(DEPDIR)/openfile.Po \
-	./$(DEPDIR)/parse-packet.Po ./$(DEPDIR)/passphrase.Po \
-	./$(DEPDIR)/photoid.Po ./$(DEPDIR)/pkclist.Po \
-	./$(DEPDIR)/pkglue.Po ./$(DEPDIR)/plaintext.Po \
-	./$(DEPDIR)/progress.Po ./$(DEPDIR)/pubkey-enc.Po \
-	./$(DEPDIR)/revoke.Po ./$(DEPDIR)/rmd160.Po \
-	./$(DEPDIR)/server.Po ./$(DEPDIR)/seskey.Po \
-	./$(DEPDIR)/sig-check.Po ./$(DEPDIR)/sign.Po \
-	./$(DEPDIR)/skclist.Po ./$(DEPDIR)/t-keydb-get-keyblock.Po \
-	./$(DEPDIR)/t-keydb.Po ./$(DEPDIR)/t-keyid.Po \
-	./$(DEPDIR)/t-rmd160.Po ./$(DEPDIR)/t-stutter.Po \
-	./$(DEPDIR)/tdbdump.Po ./$(DEPDIR)/tdbio.Po \
-	./$(DEPDIR)/test-stubs.Po ./$(DEPDIR)/textfilter.Po \
-	./$(DEPDIR)/tofu.Po ./$(DEPDIR)/trust.Po \
-	./$(DEPDIR)/trustdb.Po ./$(DEPDIR)/verify.Po
+	./$(DEPDIR)/gpg.Po ./$(DEPDIR)/gpgv.Po ./$(DEPDIR)/helptext.Po \
+	./$(DEPDIR)/import.Po ./$(DEPDIR)/kbnode.Po \
+	./$(DEPDIR)/key-check.Po ./$(DEPDIR)/key-clean.Po \
+	./$(DEPDIR)/keydb.Po ./$(DEPDIR)/keyedit.Po \
+	./$(DEPDIR)/keygen.Po ./$(DEPDIR)/keyid.Po \
+	./$(DEPDIR)/keylist.Po ./$(DEPDIR)/keyring.Po \
+	./$(DEPDIR)/keyserver.Po \
+	./$(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Po \
+	./$(DEPDIR)/libgnupg_tofu_so-gpgsql.Po \
+	./$(DEPDIR)/libgnupg_tofu_so-tofu.Po ./$(DEPDIR)/mainproc.Po \
+	./$(DEPDIR)/mdfilter.Po ./$(DEPDIR)/migrate.Po \
+	./$(DEPDIR)/misc.Po ./$(DEPDIR)/objcache.Po \
+	./$(DEPDIR)/openfile.Po ./$(DEPDIR)/parse-packet.Po \
+	./$(DEPDIR)/passphrase.Po ./$(DEPDIR)/photoid.Po \
+	./$(DEPDIR)/pkclist.Po ./$(DEPDIR)/pkglue.Po \
+	./$(DEPDIR)/plaintext.Po ./$(DEPDIR)/progress.Po \
+	./$(DEPDIR)/pubkey-enc.Po ./$(DEPDIR)/revoke.Po \
+	./$(DEPDIR)/rmd160.Po ./$(DEPDIR)/server.Po \
+	./$(DEPDIR)/seskey.Po ./$(DEPDIR)/sig-check.Po \
+	./$(DEPDIR)/sign.Po ./$(DEPDIR)/skclist.Po \
+	./$(DEPDIR)/t-keydb-get-keyblock.Po ./$(DEPDIR)/t-keydb.Po \
+	./$(DEPDIR)/t-keyid.Po ./$(DEPDIR)/t-rmd160.Po \
+	./$(DEPDIR)/t-stutter.Po ./$(DEPDIR)/tdbdump.Po \
+	./$(DEPDIR)/tdbio.Po ./$(DEPDIR)/test-stubs.Po \
+	./$(DEPDIR)/textfilter.Po ./$(DEPDIR)/tofu-module.Po \
+	./$(DEPDIR)/trust.Po ./$(DEPDIR)/trustdb.Po \
+	./$(DEPDIR)/verify.Po
 am__mv = mv -f
+AM_V_lt = $(am__v_lt_@AM_V@)
+am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
+am__v_lt_0 = --silent
+am__v_lt_1 = 
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
 AM_V_CC = $(am__v_CC_@AM_V@)
@@ -372,14 +354,14 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(gpg_SOURCES) $(gpgv_SOURCES) $(t_keydb_SOURCES) \
+SOURCES = $(gpg_SOURCES) $(gpgv_SOURCES) $(libgnupg_bzip2_so_SOURCES) \
+	$(libgnupg_tofu_so_SOURCES) $(t_keydb_SOURCES) \
 	$(t_keydb_get_keyblock_SOURCES) $(t_keyid_SOURCES) \
 	$(t_rmd160_SOURCES) $(t_stutter_SOURCES)
-DIST_SOURCES = $(am__gpg_SOURCES_DIST) $(am__gpgv_SOURCES_DIST) \
-	$(am__t_keydb_SOURCES_DIST) \
-	$(am__t_keydb_get_keyblock_SOURCES_DIST) \
-	$(am__t_keyid_SOURCES_DIST) $(t_rmd160_SOURCES) \
-	$(am__t_stutter_SOURCES_DIST)
+DIST_SOURCES = $(am__gpg_SOURCES_DIST) $(gpgv_SOURCES) \
+	$(libgnupg_bzip2_so_SOURCES) $(libgnupg_tofu_so_SOURCES) \
+	$(t_keydb_SOURCES) $(t_keydb_get_keyblock_SOURCES) \
+	$(t_keyid_SOURCES) $(t_rmd160_SOURCES) $(t_stutter_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -638,6 +620,10 @@ AM_CPPFLAGS = -DREGEXP_PREFIX=gnupg_ -DLOCALEDIR=\"$(localedir)\" \
 	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
 # There is no option of configure for this one: make gpgsm_pgm=PATH.
 gpgsm_pgm = $(bindir)/gpgsm
+
+# How a library of common/module.h is linked.  An automake "program", for
+# there is no libtool here.
+module_ldflags = -shared -Wl,-soname,$@
 resource_objs = 
 
 # Convenience macros
@@ -652,22 +638,30 @@ needed_libs = ../kbx/libkeybox.a $(libcommonpth) ../regexp/libregexp.a
 TESTS_ENVIRONMENT = \
 	abs_top_srcdir=$(abs_top_srcdir)
 
-@ENABLE_BZIP2_SUPPORT_FALSE@bzip2_source = 
-@ENABLE_BZIP2_SUPPORT_TRUE@bzip2_source = compress-bz2.c
 @ENABLE_CARD_SUPPORT_FALSE@card_source = 
 @ENABLE_CARD_SUPPORT_TRUE@card_source = card-util.c
 @NO_TRUST_MODELS_FALSE@trust_source = trustdb.c trustdb.h tdbdump.c tdbio.c tdbio.h
 @NO_TRUST_MODELS_TRUE@trust_source = 
 @USE_TOFU_FALSE@tofu_source = 
-@USE_TOFU_TRUE@tofu_source = tofu.h tofu.c gpgsql.c gpgsql.h
+@USE_TOFU_TRUE@tofu_source = tofu.h tofu-module.c
 @HAVE_W32_SYSTEM_TRUE@gpg_rc_objs = gpg-w32info.o
 @HAVE_W32_SYSTEM_TRUE@gpgv_rc_objs = gpgv-w32info.o
+
+# What alone uses libbz2 and SQLite: see ../common/module.h.
+modulesdir = $(libdir)
+libgnupg_bzip2_so_SOURCES = compress-bz2.c
+libgnupg_bzip2_so_CFLAGS = $(AM_CFLAGS) -fPIC
+libgnupg_bzip2_so_LDFLAGS = $(module_ldflags)
+libgnupg_bzip2_so_LDADD = $(ZLIBS) $(LIBGCRYPT_LIBS) $(GPG_ERROR_LIBS)
+libgnupg_tofu_so_SOURCES = tofu.h tofu.c gpgsql.c gpgsql.h
+libgnupg_tofu_so_CFLAGS = $(AM_CFLAGS) -fPIC -fvisibility=hidden
+libgnupg_tofu_so_LDFLAGS = $(module_ldflags)
+libgnupg_tofu_so_LDADD = $(SQLITE3_LIBS) $(LIBGCRYPT_LIBS) $(GPG_ERROR_LIBS)
 common_source = \
 	      gpg.h             \
 	      dek.h             \
 	      build-packet.c	\
 	      compress.c	\
-	      $(bzip2_source)	\
 	      filter.h		\
 	      free-packet.c	\
 	      getkey.c		\
@@ -740,19 +734,20 @@ gpgv_SOURCES = gpgv.c           \
 	      $(common_source)  \
 	      verify.c
 
-LDADD = $(needed_libs) ../common/libgpgrl.a \
+LDADD = $(needed_libs) \
          $(ZLIBS) $(LIBINTL) $(CAPLIBS)
 
-gpg_LDADD = $(LDADD) $(SQLITE3_LIBS) $(LIBGCRYPT_LIBS) $(LIBREADLINE) \
+gpg_LDADD = $(LDADD) $(LIBGCRYPT_LIBS) \
              $(LIBASSUAN_LIBS) $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(NETLIBS) \
 	     $(LIBICONV) $(gpg_rc_objs)
 
-gpg_LDFLAGS = 
+# (The modules use functions of the program that opens them.)
+gpg_LDFLAGS = -rdynamic
 gpgv_LDADD = $(LDADD) $(LIBGCRYPT_LIBS) \
 	      $(LIBASSUAN_LIBS) $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(NETLIBS) \
 	      $(LIBICONV) $(gpgv_rc_objs)
 
-gpgv_LDFLAGS = 
+gpgv_LDFLAGS = -rdynamic
 t_common_ldadd = 
 module_tests = t-rmd160 t-keydb t-keydb-get-keyblock t-stutter t-keyid
 t_rmd160_SOURCES = t-rmd160.c rmd160.c
@@ -861,6 +856,48 @@ uninstall-binPROGRAMS:
 
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
+install-modulesPROGRAMS: $(modules_PROGRAMS)
+	@$(NORMAL_INSTALL)
+	@list='$(modules_PROGRAMS)'; test -n "$(modulesdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(modulesdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(modulesdir)" || exit 1; \
+	fi; \
+	for p in $$list; do echo "$$p $$p"; done | \
+	sed 's/$(EXEEXT)$$//' | \
+	while read p p1; do if test -f $$p \
+	  ; then echo "$$p"; echo "$$p"; else :; fi; \
+	done | \
+	sed -e 'p;s,.*/,,;n;h' \
+	    -e 's|.*|.|' \
+	    -e 'p;x;s,.*/,,;s/$(EXEEXT)$$//;$(transform);s/$$/$(EXEEXT)/' | \
+	sed 'N;N;N;s,\n, ,g' | \
+	$(AWK) 'BEGIN { files["."] = ""; dirs["."] = 1 } \
+	  { d=$$3; if (dirs[d] != 1) { print "d", d; dirs[d] = 1 } \
+	    if ($$2 == $$4) files[d] = files[d] " " $$1; \
+	    else { print "f", $$3 "/" $$4, $$1; } } \
+	  END { for (d in files) print "f", d, files[d] }' | \
+	while read type dir files; do \
+	    if test "$$dir" = .; then dir=; else dir=/$$dir; fi; \
+	    test -z "$$files" || { \
+	      echo " $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files '$(DESTDIR)$(modulesdir)$$dir'"; \
+	      $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files "$(DESTDIR)$(modulesdir)$$dir" || exit $$?; \
+	    } \
+	; done
+
+uninstall-modulesPROGRAMS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(modules_PROGRAMS)'; test -n "$(modulesdir)" || list=; \
+	files=`for p in $$list; do echo "$$p"; done | \
+	  sed -e 'h;s,^.*/,,;s/$(EXEEXT)$$//;$(transform)' \
+	      -e 's/$$/$(EXEEXT)/' \
+	`; \
+	test -n "$$list" || exit 0; \
+	echo " ( cd '$(DESTDIR)$(modulesdir)' && rm -f" $$files ")"; \
+	cd "$(DESTDIR)$(modulesdir)" && rm -f $$files
+
+clean-modulesPROGRAMS:
+	-test -z "$(modules_PROGRAMS)" || rm -f $(modules_PROGRAMS)
 
 clean-noinstPROGRAMS:
 	-test -z "$(noinst_PROGRAMS)" || rm -f $(noinst_PROGRAMS)
@@ -872,6 +909,14 @@ gpg$(EXEEXT): $(gpg_OBJECTS) $(gpg_DEPENDENCIES) $(EXTRA_gpg_DEPENDENCIES)
 gpgv$(EXEEXT): $(gpgv_OBJECTS) $(gpgv_DEPENDENCIES) $(EXTRA_gpgv_DEPENDENCIES) 
 	@rm -f gpgv$(EXEEXT)
 	$(AM_V_CCLD)$(gpgv_LINK) $(gpgv_OBJECTS) $(gpgv_LDADD) $(LIBS)
+
+libgnupg-bzip2.so$(EXEEXT): $(libgnupg_bzip2_so_OBJECTS) $(libgnupg_bzip2_so_DEPENDENCIES) $(EXTRA_libgnupg_bzip2_so_DEPENDENCIES) 
+	@rm -f libgnupg-bzip2.so$(EXEEXT)
+	$(AM_V_CCLD)$(libgnupg_bzip2_so_LINK) $(libgnupg_bzip2_so_OBJECTS) $(libgnupg_bzip2_so_LDADD) $(LIBS)
+
+libgnupg-tofu.so$(EXEEXT): $(libgnupg_tofu_so_OBJECTS) $(libgnupg_tofu_so_DEPENDENCIES) $(EXTRA_libgnupg_tofu_so_DEPENDENCIES) 
+	@rm -f libgnupg-tofu.so$(EXEEXT)
+	$(AM_V_CCLD)$(libgnupg_tofu_so_LINK) $(libgnupg_tofu_so_OBJECTS) $(libgnupg_tofu_so_LDADD) $(LIBS)
 
 t-keydb$(EXEEXT): $(t_keydb_OBJECTS) $(t_keydb_DEPENDENCIES) $(EXTRA_t_keydb_DEPENDENCIES) 
 	@rm -f t-keydb$(EXEEXT)
@@ -907,7 +952,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/card-util.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cipher-aead.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cipher-cfb.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/compress-bz2.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/compress.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cpr.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/dearmor.Po@am__quote@ # am--include-marker
@@ -922,7 +966,6 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/free-packet.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/getkey.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpg.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpgsql.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpgv.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/helptext.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/import.Po@am__quote@ # am--include-marker
@@ -936,6 +979,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/keylist.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/keyring.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/keyserver.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libgnupg_tofu_so-gpgsql.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libgnupg_tofu_so-tofu.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mainproc.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mdfilter.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/migrate.Po@am__quote@ # am--include-marker
@@ -966,7 +1012,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tdbio.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-stubs.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/textfilter.Po@am__quote@ # am--include-marker
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tofu.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/tofu-module.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/trust.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/trustdb.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/verify.Po@am__quote@ # am--include-marker
@@ -990,6 +1036,48 @@ am--depfiles: $(am__depfiles_remade)
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='$<' object='$@' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(COMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
+
+libgnupg_bzip2_so-compress-bz2.o: compress-bz2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_bzip2_so_CFLAGS) $(CFLAGS) -MT libgnupg_bzip2_so-compress-bz2.o -MD -MP -MF $(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Tpo -c -o libgnupg_bzip2_so-compress-bz2.o `test -f 'compress-bz2.c' || echo '$(srcdir)/'`compress-bz2.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Tpo $(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='compress-bz2.c' object='libgnupg_bzip2_so-compress-bz2.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_bzip2_so_CFLAGS) $(CFLAGS) -c -o libgnupg_bzip2_so-compress-bz2.o `test -f 'compress-bz2.c' || echo '$(srcdir)/'`compress-bz2.c
+
+libgnupg_bzip2_so-compress-bz2.obj: compress-bz2.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_bzip2_so_CFLAGS) $(CFLAGS) -MT libgnupg_bzip2_so-compress-bz2.obj -MD -MP -MF $(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Tpo -c -o libgnupg_bzip2_so-compress-bz2.obj `if test -f 'compress-bz2.c'; then $(CYGPATH_W) 'compress-bz2.c'; else $(CYGPATH_W) '$(srcdir)/compress-bz2.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Tpo $(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='compress-bz2.c' object='libgnupg_bzip2_so-compress-bz2.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_bzip2_so_CFLAGS) $(CFLAGS) -c -o libgnupg_bzip2_so-compress-bz2.obj `if test -f 'compress-bz2.c'; then $(CYGPATH_W) 'compress-bz2.c'; else $(CYGPATH_W) '$(srcdir)/compress-bz2.c'; fi`
+
+libgnupg_tofu_so-tofu.o: tofu.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -MT libgnupg_tofu_so-tofu.o -MD -MP -MF $(DEPDIR)/libgnupg_tofu_so-tofu.Tpo -c -o libgnupg_tofu_so-tofu.o `test -f 'tofu.c' || echo '$(srcdir)/'`tofu.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_tofu_so-tofu.Tpo $(DEPDIR)/libgnupg_tofu_so-tofu.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='tofu.c' object='libgnupg_tofu_so-tofu.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -c -o libgnupg_tofu_so-tofu.o `test -f 'tofu.c' || echo '$(srcdir)/'`tofu.c
+
+libgnupg_tofu_so-tofu.obj: tofu.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -MT libgnupg_tofu_so-tofu.obj -MD -MP -MF $(DEPDIR)/libgnupg_tofu_so-tofu.Tpo -c -o libgnupg_tofu_so-tofu.obj `if test -f 'tofu.c'; then $(CYGPATH_W) 'tofu.c'; else $(CYGPATH_W) '$(srcdir)/tofu.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_tofu_so-tofu.Tpo $(DEPDIR)/libgnupg_tofu_so-tofu.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='tofu.c' object='libgnupg_tofu_so-tofu.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -c -o libgnupg_tofu_so-tofu.obj `if test -f 'tofu.c'; then $(CYGPATH_W) 'tofu.c'; else $(CYGPATH_W) '$(srcdir)/tofu.c'; fi`
+
+libgnupg_tofu_so-gpgsql.o: gpgsql.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -MT libgnupg_tofu_so-gpgsql.o -MD -MP -MF $(DEPDIR)/libgnupg_tofu_so-gpgsql.Tpo -c -o libgnupg_tofu_so-gpgsql.o `test -f 'gpgsql.c' || echo '$(srcdir)/'`gpgsql.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_tofu_so-gpgsql.Tpo $(DEPDIR)/libgnupg_tofu_so-gpgsql.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gpgsql.c' object='libgnupg_tofu_so-gpgsql.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -c -o libgnupg_tofu_so-gpgsql.o `test -f 'gpgsql.c' || echo '$(srcdir)/'`gpgsql.c
+
+libgnupg_tofu_so-gpgsql.obj: gpgsql.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -MT libgnupg_tofu_so-gpgsql.obj -MD -MP -MF $(DEPDIR)/libgnupg_tofu_so-gpgsql.Tpo -c -o libgnupg_tofu_so-gpgsql.obj `if test -f 'gpgsql.c'; then $(CYGPATH_W) 'gpgsql.c'; else $(CYGPATH_W) '$(srcdir)/gpgsql.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_tofu_so-gpgsql.Tpo $(DEPDIR)/libgnupg_tofu_so-gpgsql.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gpgsql.c' object='libgnupg_tofu_so-gpgsql.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_tofu_so_CFLAGS) $(CFLAGS) -c -o libgnupg_tofu_so-gpgsql.obj `if test -f 'gpgsql.c'; then $(CYGPATH_W) 'gpgsql.c'; else $(CYGPATH_W) '$(srcdir)/gpgsql.c'; fi`
 
 ID: $(am__tagged_files)
 	$(am__define_uniq_tagged_files); mkid -fID $$unique
@@ -1173,7 +1261,7 @@ check-am: all-am
 check: check-am
 all-am: Makefile $(PROGRAMS)
 installdirs:
-	for dir in "$(DESTDIR)$(bindir)"; do \
+	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(modulesdir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: install-am
@@ -1208,8 +1296,8 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-binPROGRAMS clean-generic clean-noinstPROGRAMS \
-	mostlyclean-am
+clean-am: clean-binPROGRAMS clean-generic clean-modulesPROGRAMS \
+	clean-noinstPROGRAMS mostlyclean-am
 
 distclean: distclean-am
 		-rm -f ./$(DEPDIR)/armor.Po
@@ -1220,7 +1308,6 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/card-util.Po
 	-rm -f ./$(DEPDIR)/cipher-aead.Po
 	-rm -f ./$(DEPDIR)/cipher-cfb.Po
-	-rm -f ./$(DEPDIR)/compress-bz2.Po
 	-rm -f ./$(DEPDIR)/compress.Po
 	-rm -f ./$(DEPDIR)/cpr.Po
 	-rm -f ./$(DEPDIR)/dearmor.Po
@@ -1235,7 +1322,6 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/free-packet.Po
 	-rm -f ./$(DEPDIR)/getkey.Po
 	-rm -f ./$(DEPDIR)/gpg.Po
-	-rm -f ./$(DEPDIR)/gpgsql.Po
 	-rm -f ./$(DEPDIR)/gpgv.Po
 	-rm -f ./$(DEPDIR)/helptext.Po
 	-rm -f ./$(DEPDIR)/import.Po
@@ -1249,6 +1335,9 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/keylist.Po
 	-rm -f ./$(DEPDIR)/keyring.Po
 	-rm -f ./$(DEPDIR)/keyserver.Po
+	-rm -f ./$(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Po
+	-rm -f ./$(DEPDIR)/libgnupg_tofu_so-gpgsql.Po
+	-rm -f ./$(DEPDIR)/libgnupg_tofu_so-tofu.Po
 	-rm -f ./$(DEPDIR)/mainproc.Po
 	-rm -f ./$(DEPDIR)/mdfilter.Po
 	-rm -f ./$(DEPDIR)/migrate.Po
@@ -1279,7 +1368,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/tdbio.Po
 	-rm -f ./$(DEPDIR)/test-stubs.Po
 	-rm -f ./$(DEPDIR)/textfilter.Po
-	-rm -f ./$(DEPDIR)/tofu.Po
+	-rm -f ./$(DEPDIR)/tofu-module.Po
 	-rm -f ./$(DEPDIR)/trust.Po
 	-rm -f ./$(DEPDIR)/trustdb.Po
 	-rm -f ./$(DEPDIR)/verify.Po
@@ -1299,7 +1388,7 @@ info: info-am
 
 info-am:
 
-install-data-am: install-data-local
+install-data-am: install-data-local install-modulesPROGRAMS
 
 install-dvi: install-dvi-am
 
@@ -1336,7 +1425,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/card-util.Po
 	-rm -f ./$(DEPDIR)/cipher-aead.Po
 	-rm -f ./$(DEPDIR)/cipher-cfb.Po
-	-rm -f ./$(DEPDIR)/compress-bz2.Po
 	-rm -f ./$(DEPDIR)/compress.Po
 	-rm -f ./$(DEPDIR)/cpr.Po
 	-rm -f ./$(DEPDIR)/dearmor.Po
@@ -1351,7 +1439,6 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/free-packet.Po
 	-rm -f ./$(DEPDIR)/getkey.Po
 	-rm -f ./$(DEPDIR)/gpg.Po
-	-rm -f ./$(DEPDIR)/gpgsql.Po
 	-rm -f ./$(DEPDIR)/gpgv.Po
 	-rm -f ./$(DEPDIR)/helptext.Po
 	-rm -f ./$(DEPDIR)/import.Po
@@ -1365,6 +1452,9 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/keylist.Po
 	-rm -f ./$(DEPDIR)/keyring.Po
 	-rm -f ./$(DEPDIR)/keyserver.Po
+	-rm -f ./$(DEPDIR)/libgnupg_bzip2_so-compress-bz2.Po
+	-rm -f ./$(DEPDIR)/libgnupg_tofu_so-gpgsql.Po
+	-rm -f ./$(DEPDIR)/libgnupg_tofu_so-tofu.Po
 	-rm -f ./$(DEPDIR)/mainproc.Po
 	-rm -f ./$(DEPDIR)/mdfilter.Po
 	-rm -f ./$(DEPDIR)/migrate.Po
@@ -1395,7 +1485,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/tdbio.Po
 	-rm -f ./$(DEPDIR)/test-stubs.Po
 	-rm -f ./$(DEPDIR)/textfilter.Po
-	-rm -f ./$(DEPDIR)/tofu.Po
+	-rm -f ./$(DEPDIR)/tofu-module.Po
 	-rm -f ./$(DEPDIR)/trust.Po
 	-rm -f ./$(DEPDIR)/trustdb.Po
 	-rm -f ./$(DEPDIR)/verify.Po
@@ -1414,24 +1504,27 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am: uninstall-binPROGRAMS uninstall-local
+uninstall-am: uninstall-binPROGRAMS uninstall-local \
+	uninstall-modulesPROGRAMS
 
 .MAKE: check-am install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles check check-TESTS \
 	check-am clean clean-binPROGRAMS clean-generic \
-	clean-noinstPROGRAMS cscopelist-am ctags ctags-am distclean \
-	distclean-compile distclean-generic distclean-tags distdir dvi \
-	dvi-am html html-am info info-am install install-am \
-	install-binPROGRAMS install-data install-data-am \
-	install-data-local install-dvi install-dvi-am install-exec \
-	install-exec-am install-html install-html-am install-info \
-	install-info-am install-man install-pdf install-pdf-am \
-	install-ps install-ps-am install-strip installcheck \
-	installcheck-am installdirs maintainer-clean \
-	maintainer-clean-generic mostlyclean mostlyclean-compile \
-	mostlyclean-generic pdf pdf-am ps ps-am tags tags-am uninstall \
-	uninstall-am uninstall-binPROGRAMS uninstall-local
+	clean-modulesPROGRAMS clean-noinstPROGRAMS cscopelist-am ctags \
+	ctags-am distclean distclean-compile distclean-generic \
+	distclean-tags distdir dvi dvi-am html html-am info info-am \
+	install install-am install-binPROGRAMS install-data \
+	install-data-am install-data-local install-dvi install-dvi-am \
+	install-exec install-exec-am install-html install-html-am \
+	install-info install-info-am install-man \
+	install-modulesPROGRAMS install-pdf install-pdf-am install-ps \
+	install-ps-am install-strip installcheck installcheck-am \
+	installdirs maintainer-clean maintainer-clean-generic \
+	mostlyclean mostlyclean-compile mostlyclean-generic pdf pdf-am \
+	ps ps-am tags tags-am uninstall uninstall-am \
+	uninstall-binPROGRAMS uninstall-local \
+	uninstall-modulesPROGRAMS
 
 .PRECIOUS: Makefile
 
@@ -1442,7 +1535,7 @@ uninstall-am: uninstall-binPROGRAMS uninstall-local
 @HAVE_W32_SYSTEM_TRUE@gpg-w32info.o  : gpg.w32-manifest   ../common/w32info-rc.h
 @HAVE_W32_SYSTEM_TRUE@gpgv-w32info.o : gpgv.w32-manifest  ../common/w32info-rc.h
 
-$(PROGRAMS): $(needed_libs) ../common/libgpgrl.a
+$(PROGRAMS): $(needed_libs)
 
 install-data-local:
 	$(mkinstalldirs) $(DESTDIR)$(pkgdatadir)

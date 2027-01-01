@@ -124,10 +124,10 @@ watchgnupg_SOURCES = watchgnupg.c
 watchgnupg_LDADD = $(NETLIBS)
 
 gpg_connect_agent_SOURCES = gpg-connect-agent.c
-gpg_connect_agent_LDADD = ../common/libgpgrl.a $(common_libs) \
+gpg_connect_agent_LDADD = $(common_libs) \
 	                  $(LIBASSUAN_LIBS) $(LIBGCRYPT_LIBS) \
                           $(GPG_ERROR_LIBS) \
-                          $(LIBREADLINE) $(LIBINTL) $(NETLIBS) $(LIBICONV) \
+                          $(LIBINTL) $(NETLIBS) $(LIBICONV) \
                           $(gpg_connect_agent_rc_objs)
 
 
@@ -140,10 +140,10 @@ gpg_card_SOURCES   = \
 	card-misc.c
 
 gpg_card_LDADD = \
-	../common/libgpgrl.a $(common_libs) \
+	$(common_libs) \
 	$(LIBASSUAN_LIBS) $(LIBGCRYPT_LIBS) \
 	$(GPG_ERROR_LIBS) \
-        $(LIBREADLINE) $(LIBINTL) $(NETLIBS) $(LIBICONV) \
+        $(LIBINTL) $(NETLIBS) $(LIBICONV) \
         $(gpg_card_rc_objs)
 
 
@@ -255,4 +255,4 @@ uninstall-local:
 
 # Make sure that all libs are build before we use them.  This is
 # important for things like make -j2.
-$(PROGRAMS): $(common_libs) $(pwquery_libs) ../common/libgpgrl.a
+$(PROGRAMS): $(common_libs) $(pwquery_libs)

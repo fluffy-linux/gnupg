@@ -23,10 +23,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <errno.h>
-#ifdef HAVE_LIBREADLINE
-# define GNUPG_LIBREADLINE_H_INCLUDED
-# include <readline/readline.h>
-#endif /*HAVE_LIBREADLINE*/
 
 # include "gpg.h"
 #include "../common/util.h"
@@ -2306,7 +2302,6 @@ static struct
   };
 
 
-#ifdef HAVE_LIBREADLINE
 
 /* These two functions are used by readline for command completion. */
 
@@ -2344,13 +2339,10 @@ card_edit_completion(const char *text, int start, int end)
      If not, just do nothing for now. */
 
   if(start==0)
-    return rl_completion_matches(text,command_generator);
+    return tty_completion_matches(text,command_generator);
 
-  rl_attempted_completion_over=1;
-
-  return NULL;
+  return tty_completion_matches (text, NULL);
 }
-#endif /*HAVE_LIBREADLINE*/
 
 /* Menu to edit all user changeable values on an OpenPGP card.  Only
    Key creation is not handled here. */

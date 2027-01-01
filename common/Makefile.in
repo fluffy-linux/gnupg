@@ -152,6 +152,7 @@ noinst_PROGRAMS = $(am__EXEEXT_3) $(am__EXEEXT_4)
 @HAVE_W32_SYSTEM_TRUE@am__append_10 = w32-reg.c w32-cmdline.c \
 @HAVE_W32_SYSTEM_TRUE@	exechelp-w32.c
 @HAVE_W32_SYSTEM_FALSE@am__append_11 = exechelp-posix.c
+modules_PROGRAMS = libgnupg-readline.so$(EXEEXT)
 @HAVE_W32_SYSTEM_TRUE@am__append_12 = t-w32-reg
 @HAVE_W32_SYSTEM_FALSE@am__append_13 = t-exectool
 subdir = common
@@ -176,6 +177,7 @@ mkinstalldirs = $(SHELL) $(top_srcdir)/build-aux/mkinstalldirs
 CONFIG_HEADER = $(top_builddir)/config.h
 CONFIG_CLEAN_FILES = w32info-rc.h
 CONFIG_CLEAN_VPATH_FILES =
+am__installdirs = "$(DESTDIR)$(modulesdir)"
 @HAVE_W32_SYSTEM_TRUE@am__EXEEXT_1 = t-w32-reg$(EXEEXT)
 @HAVE_W32_SYSTEM_FALSE@am__EXEEXT_2 = t-exectool$(EXEEXT)
 am__EXEEXT_3 = t-stringhelp$(EXEEXT) t-timestuff$(EXEEXT) \
@@ -187,7 +189,7 @@ am__EXEEXT_3 = t-stringhelp$(EXEEXT) t-timestuff$(EXEEXT) \
 	t-ccparray$(EXEEXT) t-recsel$(EXEEXT) t-w32-cmdline$(EXEEXT) \
 	t-exechelp$(EXEEXT) $(am__EXEEXT_1) $(am__EXEEXT_2)
 @MAINTAINER_MODE_TRUE@am__EXEEXT_4 = t-helpfile$(EXEEXT)
-PROGRAMS = $(noinst_PROGRAMS)
+PROGRAMS = $(modules_PROGRAMS) $(noinst_PROGRAMS)
 LIBRARIES = $(noinst_LIBRARIES)
 ARFLAGS = cru
 AM_V_AR = $(am__v_AR_@AM_V@)
@@ -213,9 +215,9 @@ am__libcommon_a_SOURCES_DIST = common-defs.h util.h utilproto.h \
 	mkdir_p.h exectool.c exectool.h server-help.c server-help.h \
 	name-value.c name-value.h recsel.c recsel.h ksba-io-support.c \
 	ksba-io-support.h openpgp-fpr.c comopt.c comopt.h compliance.c \
-	compliance.h pkscreening.c pkscreening.h kem.c w32-reg.c \
-	w32-cmdline.c exechelp-w32.c exechelp-posix.c get-passphrase.c \
-	get-passphrase.h
+	compliance.h pkscreening.c pkscreening.h kem.c module.c \
+	module.h w32-reg.c w32-cmdline.c exechelp-w32.c \
+	exechelp-posix.c get-passphrase.c get-passphrase.h
 @HAVE_W32_SYSTEM_TRUE@am__objects_1 = libcommon_a-w32-reg.$(OBJEXT) \
 @HAVE_W32_SYSTEM_TRUE@	libcommon_a-w32-cmdline.$(OBJEXT) \
 @HAVE_W32_SYSTEM_TRUE@	libcommon_a-exechelp-w32.$(OBJEXT)
@@ -254,7 +256,7 @@ am__objects_3 = libcommon_a-i18n.$(OBJEXT) \
 	libcommon_a-openpgp-fpr.$(OBJEXT) libcommon_a-comopt.$(OBJEXT) \
 	libcommon_a-compliance.$(OBJEXT) \
 	libcommon_a-pkscreening.$(OBJEXT) libcommon_a-kem.$(OBJEXT) \
-	$(am__objects_1) $(am__objects_2)
+	libcommon_a-module.$(OBJEXT) $(am__objects_1) $(am__objects_2)
 am__objects_4 = libcommon_a-get-passphrase.$(OBJEXT)
 am_libcommon_a_OBJECTS = $(am__objects_3) $(am__objects_4)
 libcommon_a_OBJECTS = $(am_libcommon_a_OBJECTS)
@@ -277,9 +279,9 @@ am__libcommonpth_a_SOURCES_DIST = common-defs.h util.h utilproto.h \
 	mkdir_p.h exectool.c exectool.h server-help.c server-help.h \
 	name-value.c name-value.h recsel.c recsel.h ksba-io-support.c \
 	ksba-io-support.h openpgp-fpr.c comopt.c comopt.h compliance.c \
-	compliance.h pkscreening.c pkscreening.h kem.c w32-reg.c \
-	w32-cmdline.c exechelp-w32.c exechelp-posix.c call-gpg.c \
-	call-gpg.h
+	compliance.h pkscreening.c pkscreening.h kem.c module.c \
+	module.h w32-reg.c w32-cmdline.c exechelp-w32.c \
+	exechelp-posix.c call-gpg.c call-gpg.h
 @HAVE_W32_SYSTEM_TRUE@am__objects_5 =  \
 @HAVE_W32_SYSTEM_TRUE@	libcommonpth_a-w32-reg.$(OBJEXT) \
 @HAVE_W32_SYSTEM_TRUE@	libcommonpth_a-w32-cmdline.$(OBJEXT) \
@@ -332,23 +334,27 @@ am__objects_7 = libcommonpth_a-i18n.$(OBJEXT) \
 	libcommonpth_a-comopt.$(OBJEXT) \
 	libcommonpth_a-compliance.$(OBJEXT) \
 	libcommonpth_a-pkscreening.$(OBJEXT) \
-	libcommonpth_a-kem.$(OBJEXT) $(am__objects_5) $(am__objects_6)
+	libcommonpth_a-kem.$(OBJEXT) libcommonpth_a-module.$(OBJEXT) \
+	$(am__objects_5) $(am__objects_6)
 am__objects_8 = libcommonpth_a-call-gpg.$(OBJEXT)
 am_libcommonpth_a_OBJECTS = $(am__objects_7) $(am__objects_8)
 libcommonpth_a_OBJECTS = $(am_libcommonpth_a_OBJECTS)
-libgpgrl_a_AR = $(AR) $(ARFLAGS)
-libgpgrl_a_LIBADD =
-am_libgpgrl_a_OBJECTS = gpgrlhelp.$(OBJEXT)
-libgpgrl_a_OBJECTS = $(am_libgpgrl_a_OBJECTS)
 libsimple_pwquery_a_AR = $(AR) $(ARFLAGS)
 libsimple_pwquery_a_LIBADD =
 am_libsimple_pwquery_a_OBJECTS =  \
 	libsimple_pwquery_a-simple-pwquery.$(OBJEXT) \
 	libsimple_pwquery_a-asshelp.$(OBJEXT)
 libsimple_pwquery_a_OBJECTS = $(am_libsimple_pwquery_a_OBJECTS)
+am_libgnupg_readline_so_OBJECTS =  \
+	libgnupg_readline_so-gpgrlhelp.$(OBJEXT)
+libgnupg_readline_so_OBJECTS = $(am_libgnupg_readline_so_OBJECTS)
+am__DEPENDENCIES_1 =
+libgnupg_readline_so_DEPENDENCIES = $(am__DEPENDENCIES_1) \
+	$(am__DEPENDENCIES_1)
+libgnupg_readline_so_LINK = $(CCLD) $(libgnupg_readline_so_CFLAGS) \
+	$(CFLAGS) $(libgnupg_readline_so_LDFLAGS) $(LDFLAGS) -o $@
 t_ccparray_SOURCES = t-ccparray.c
 t_ccparray_OBJECTS = t-ccparray.$(OBJEXT)
-am__DEPENDENCIES_1 =
 am__DEPENDENCIES_2 = libcommon.a $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(am__DEPENDENCIES_1) \
@@ -439,8 +445,7 @@ am__v_at_1 =
 DEFAULT_INCLUDES = -I.@am__isrc@ -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/build-aux/depcomp
 am__maybe_remake_depfiles = depfiles
-am__depfiles_remade = ./$(DEPDIR)/gpgrlhelp.Po \
-	./$(DEPDIR)/libcommon_a-agent-opt.Po \
+am__depfiles_remade = ./$(DEPDIR)/libcommon_a-agent-opt.Po \
 	./$(DEPDIR)/libcommon_a-asshelp.Po \
 	./$(DEPDIR)/libcommon_a-asshelp2.Po \
 	./$(DEPDIR)/libcommon_a-audit.Po \
@@ -468,6 +473,7 @@ am__depfiles_remade = ./$(DEPDIR)/gpgrlhelp.Po \
 	./$(DEPDIR)/libcommon_a-miscellaneous.Po \
 	./$(DEPDIR)/libcommon_a-mischelp.Po \
 	./$(DEPDIR)/libcommon_a-mkdir_p.Po \
+	./$(DEPDIR)/libcommon_a-module.Po \
 	./$(DEPDIR)/libcommon_a-name-value.Po \
 	./$(DEPDIR)/libcommon_a-openpgp-fpr.Po \
 	./$(DEPDIR)/libcommon_a-openpgp-oid.Po \
@@ -524,6 +530,7 @@ am__depfiles_remade = ./$(DEPDIR)/gpgrlhelp.Po \
 	./$(DEPDIR)/libcommonpth_a-miscellaneous.Po \
 	./$(DEPDIR)/libcommonpth_a-mischelp.Po \
 	./$(DEPDIR)/libcommonpth_a-mkdir_p.Po \
+	./$(DEPDIR)/libcommonpth_a-module.Po \
 	./$(DEPDIR)/libcommonpth_a-name-value.Po \
 	./$(DEPDIR)/libcommonpth_a-openpgp-fpr.Po \
 	./$(DEPDIR)/libcommonpth_a-openpgp-oid.Po \
@@ -552,6 +559,7 @@ am__depfiles_remade = ./$(DEPDIR)/gpgrlhelp.Po \
 	./$(DEPDIR)/libcommonpth_a-xreadline.Po \
 	./$(DEPDIR)/libcommonpth_a-yesno.Po \
 	./$(DEPDIR)/libcommonpth_a-zb32.Po \
+	./$(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Po \
 	./$(DEPDIR)/libsimple_pwquery_a-asshelp.Po \
 	./$(DEPDIR)/libsimple_pwquery_a-simple-pwquery.Po \
 	./$(DEPDIR)/t-ccparray.Po ./$(DEPDIR)/t-convert.Po \
@@ -584,7 +592,7 @@ am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = $(libcommon_a_SOURCES) $(libcommonpth_a_SOURCES) \
-	$(libgpgrl_a_SOURCES) $(libsimple_pwquery_a_SOURCES) \
+	$(libsimple_pwquery_a_SOURCES) $(libgnupg_readline_so_SOURCES) \
 	t-ccparray.c t-convert.c t-exechelp.c t-exectool.c t-gettime.c \
 	t-helpfile.c t-iobuf.c t-mapstrings.c t-mbox-util.c \
 	t-name-value.c t-openpgp-oid.c t-percent.c t-recsel.c \
@@ -593,12 +601,13 @@ SOURCES = $(libcommon_a_SOURCES) $(libcommonpth_a_SOURCES) \
 	$(t_timestuff_SOURCES) $(t_w32_cmdline_SOURCES) \
 	$(t_w32_reg_SOURCES) $(t_zb32_SOURCES)
 DIST_SOURCES = $(am__libcommon_a_SOURCES_DIST) \
-	$(am__libcommonpth_a_SOURCES_DIST) $(libgpgrl_a_SOURCES) \
-	$(libsimple_pwquery_a_SOURCES) t-ccparray.c t-convert.c \
-	t-exechelp.c t-exectool.c t-gettime.c t-helpfile.c t-iobuf.c \
-	t-mapstrings.c t-mbox-util.c t-name-value.c t-openpgp-oid.c \
-	t-percent.c t-recsel.c t-session-env.c t-sexputil.c \
-	t-ssh-utils.c $(t_stringhelp_SOURCES) t-strlist.c t-sysutils.c \
+	$(am__libcommonpth_a_SOURCES_DIST) \
+	$(libsimple_pwquery_a_SOURCES) $(libgnupg_readline_so_SOURCES) \
+	t-ccparray.c t-convert.c t-exechelp.c t-exectool.c t-gettime.c \
+	t-helpfile.c t-iobuf.c t-mapstrings.c t-mbox-util.c \
+	t-name-value.c t-openpgp-oid.c t-percent.c t-recsel.c \
+	t-session-env.c t-sexputil.c t-ssh-utils.c \
+	$(t_stringhelp_SOURCES) t-strlist.c t-sysutils.c \
 	$(t_timestuff_SOURCES) $(t_w32_cmdline_SOURCES) \
 	$(am__t_w32_reg_SOURCES_DIST) $(t_zb32_SOURCES)
 am__can_run_installinfo = \
@@ -846,8 +855,7 @@ EXTRA_DIST = mkstrtable.awk exaudit.awk exstatus.awk ChangeLog-2011 \
 	     ChangeLog-2011.include w32info-rc.h.in gnupg.ico \
 	     all-tests.scm
 
-noinst_LIBRARIES = libcommon.a libcommonpth.a libgpgrl.a \
-	libsimple-pwquery.a
+noinst_LIBRARIES = libcommon.a libcommonpth.a libsimple-pwquery.a
 BUILT_SOURCES = audit-events.h status-codes.h
 MAINTAINERCLEANFILES = audit-events.h status-codes.h
 
@@ -861,6 +869,10 @@ AM_CPPFLAGS = -DLOCALEDIR=\"$(localedir)\" $(am__append_1) \
 AM_CFLAGS = $(LIBGCRYPT_CFLAGS) $(LIBASSUAN_CFLAGS) $(KSBA_CFLAGS)
 # There is no option of configure for this one: make gpgsm_pgm=PATH.
 gpgsm_pgm = $(bindir)/gpgsm
+
+# How a library of common/module.h is linked.  An automake "program", for
+# there is no libtool here.
+module_ldflags = -shared -Wl,-soname,$@
 resource_objs = 
 
 # Convenience macros
@@ -886,7 +898,8 @@ common_sources = common-defs.h util.h utilproto.h fwddecl.h i18n.c \
 	server-help.c server-help.h name-value.c name-value.h recsel.c \
 	recsel.h ksba-io-support.c ksba-io-support.h openpgp-fpr.c \
 	comopt.c comopt.h compliance.c compliance.h pkscreening.c \
-	pkscreening.h kem.c $(am__append_10) $(am__append_11)
+	pkscreening.h kem.c module.c module.h $(am__append_10) \
+	$(am__append_11)
 
 # Sources only useful without NPTH.
 without_npth_sources = \
@@ -905,9 +918,13 @@ libsimple_pwquery_a_SOURCES = \
 	simple-pwquery.c simple-pwquery.h asshelp.c asshelp.h
 
 libsimple_pwquery_a_CFLAGS = $(AM_CFLAGS) $(LIBASSUAN_CFLAGS)
-libgpgrl_a_SOURCES = \
-        gpgrlhelp.c
 
+# What alone uses readline: see module.h.
+modulesdir = $(libdir)
+libgnupg_readline_so_SOURCES = gpgrlhelp.c
+libgnupg_readline_so_CFLAGS = $(AM_CFLAGS) -fPIC
+libgnupg_readline_so_LDFLAGS = $(module_ldflags)
+libgnupg_readline_so_LDADD = $(LIBREADLINE) $(GPG_ERROR_LIBS)
 
 #
 # Module tests
@@ -996,6 +1013,48 @@ $(ACLOCAL_M4): @MAINTAINER_MODE_TRUE@ $(am__aclocal_m4_deps)
 $(am__aclocal_m4_deps):
 w32info-rc.h: $(top_builddir)/config.status $(srcdir)/w32info-rc.h.in
 	cd $(top_builddir) && $(SHELL) ./config.status $(subdir)/$@
+install-modulesPROGRAMS: $(modules_PROGRAMS)
+	@$(NORMAL_INSTALL)
+	@list='$(modules_PROGRAMS)'; test -n "$(modulesdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(modulesdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(modulesdir)" || exit 1; \
+	fi; \
+	for p in $$list; do echo "$$p $$p"; done | \
+	sed 's/$(EXEEXT)$$//' | \
+	while read p p1; do if test -f $$p \
+	  ; then echo "$$p"; echo "$$p"; else :; fi; \
+	done | \
+	sed -e 'p;s,.*/,,;n;h' \
+	    -e 's|.*|.|' \
+	    -e 'p;x;s,.*/,,;s/$(EXEEXT)$$//;$(transform);s/$$/$(EXEEXT)/' | \
+	sed 'N;N;N;s,\n, ,g' | \
+	$(AWK) 'BEGIN { files["."] = ""; dirs["."] = 1 } \
+	  { d=$$3; if (dirs[d] != 1) { print "d", d; dirs[d] = 1 } \
+	    if ($$2 == $$4) files[d] = files[d] " " $$1; \
+	    else { print "f", $$3 "/" $$4, $$1; } } \
+	  END { for (d in files) print "f", d, files[d] }' | \
+	while read type dir files; do \
+	    if test "$$dir" = .; then dir=; else dir=/$$dir; fi; \
+	    test -z "$$files" || { \
+	      echo " $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files '$(DESTDIR)$(modulesdir)$$dir'"; \
+	      $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files "$(DESTDIR)$(modulesdir)$$dir" || exit $$?; \
+	    } \
+	; done
+
+uninstall-modulesPROGRAMS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(modules_PROGRAMS)'; test -n "$(modulesdir)" || list=; \
+	files=`for p in $$list; do echo "$$p"; done | \
+	  sed -e 'h;s,^.*/,,;s/$(EXEEXT)$$//;$(transform)' \
+	      -e 's/$$/$(EXEEXT)/' \
+	`; \
+	test -n "$$list" || exit 0; \
+	echo " ( cd '$(DESTDIR)$(modulesdir)' && rm -f" $$files ")"; \
+	cd "$(DESTDIR)$(modulesdir)" && rm -f $$files
+
+clean-modulesPROGRAMS:
+	-test -z "$(modules_PROGRAMS)" || rm -f $(modules_PROGRAMS)
 
 clean-noinstPROGRAMS:
 	-test -z "$(noinst_PROGRAMS)" || rm -f $(noinst_PROGRAMS)
@@ -1013,15 +1072,14 @@ libcommonpth.a: $(libcommonpth_a_OBJECTS) $(libcommonpth_a_DEPENDENCIES) $(EXTRA
 	$(AM_V_AR)$(libcommonpth_a_AR) libcommonpth.a $(libcommonpth_a_OBJECTS) $(libcommonpth_a_LIBADD)
 	$(AM_V_at)$(RANLIB) libcommonpth.a
 
-libgpgrl.a: $(libgpgrl_a_OBJECTS) $(libgpgrl_a_DEPENDENCIES) $(EXTRA_libgpgrl_a_DEPENDENCIES) 
-	$(AM_V_at)-rm -f libgpgrl.a
-	$(AM_V_AR)$(libgpgrl_a_AR) libgpgrl.a $(libgpgrl_a_OBJECTS) $(libgpgrl_a_LIBADD)
-	$(AM_V_at)$(RANLIB) libgpgrl.a
-
 libsimple-pwquery.a: $(libsimple_pwquery_a_OBJECTS) $(libsimple_pwquery_a_DEPENDENCIES) $(EXTRA_libsimple_pwquery_a_DEPENDENCIES) 
 	$(AM_V_at)-rm -f libsimple-pwquery.a
 	$(AM_V_AR)$(libsimple_pwquery_a_AR) libsimple-pwquery.a $(libsimple_pwquery_a_OBJECTS) $(libsimple_pwquery_a_LIBADD)
 	$(AM_V_at)$(RANLIB) libsimple-pwquery.a
+
+libgnupg-readline.so$(EXEEXT): $(libgnupg_readline_so_OBJECTS) $(libgnupg_readline_so_DEPENDENCIES) $(EXTRA_libgnupg_readline_so_DEPENDENCIES) 
+	@rm -f libgnupg-readline.so$(EXEEXT)
+	$(AM_V_CCLD)$(libgnupg_readline_so_LINK) $(libgnupg_readline_so_OBJECTS) $(libgnupg_readline_so_LDADD) $(LIBS)
 
 t-ccparray$(EXEEXT): $(t_ccparray_OBJECTS) $(t_ccparray_DEPENDENCIES) $(EXTRA_t_ccparray_DEPENDENCIES) 
 	@rm -f t-ccparray$(EXEEXT)
@@ -1121,7 +1179,6 @@ mostlyclean-compile:
 distclean-compile:
 	-rm -f *.tab.c
 
-@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpgrlhelp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-agent-opt.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-asshelp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-asshelp2.Po@am__quote@ # am--include-marker
@@ -1150,6 +1207,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-miscellaneous.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-mischelp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-mkdir_p.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-module.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-name-value.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-openpgp-fpr.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommon_a-openpgp-oid.Po@am__quote@ # am--include-marker
@@ -1206,6 +1264,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-miscellaneous.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-mischelp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-mkdir_p.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-module.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-name-value.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-openpgp-fpr.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-openpgp-oid.Po@am__quote@ # am--include-marker
@@ -1234,6 +1293,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-xreadline.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-yesno.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libcommonpth_a-zb32.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libsimple_pwquery_a-asshelp.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libsimple_pwquery_a-simple-pwquery.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/t-ccparray.Po@am__quote@ # am--include-marker
@@ -1994,6 +2054,20 @@ libcommon_a-kem.obj: kem.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='kem.c' object='libcommon_a-kem.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommon_a_CFLAGS) $(CFLAGS) -c -o libcommon_a-kem.obj `if test -f 'kem.c'; then $(CYGPATH_W) 'kem.c'; else $(CYGPATH_W) '$(srcdir)/kem.c'; fi`
+
+libcommon_a-module.o: module.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommon_a_CFLAGS) $(CFLAGS) -MT libcommon_a-module.o -MD -MP -MF $(DEPDIR)/libcommon_a-module.Tpo -c -o libcommon_a-module.o `test -f 'module.c' || echo '$(srcdir)/'`module.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libcommon_a-module.Tpo $(DEPDIR)/libcommon_a-module.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='module.c' object='libcommon_a-module.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommon_a_CFLAGS) $(CFLAGS) -c -o libcommon_a-module.o `test -f 'module.c' || echo '$(srcdir)/'`module.c
+
+libcommon_a-module.obj: module.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommon_a_CFLAGS) $(CFLAGS) -MT libcommon_a-module.obj -MD -MP -MF $(DEPDIR)/libcommon_a-module.Tpo -c -o libcommon_a-module.obj `if test -f 'module.c'; then $(CYGPATH_W) 'module.c'; else $(CYGPATH_W) '$(srcdir)/module.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libcommon_a-module.Tpo $(DEPDIR)/libcommon_a-module.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='module.c' object='libcommon_a-module.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommon_a_CFLAGS) $(CFLAGS) -c -o libcommon_a-module.obj `if test -f 'module.c'; then $(CYGPATH_W) 'module.c'; else $(CYGPATH_W) '$(srcdir)/module.c'; fi`
 
 libcommon_a-w32-reg.o: w32-reg.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommon_a_CFLAGS) $(CFLAGS) -MT libcommon_a-w32-reg.o -MD -MP -MF $(DEPDIR)/libcommon_a-w32-reg.Tpo -c -o libcommon_a-w32-reg.o `test -f 'w32-reg.c' || echo '$(srcdir)/'`w32-reg.c
@@ -2779,6 +2853,20 @@ libcommonpth_a-kem.obj: kem.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommonpth_a_CFLAGS) $(CFLAGS) -c -o libcommonpth_a-kem.obj `if test -f 'kem.c'; then $(CYGPATH_W) 'kem.c'; else $(CYGPATH_W) '$(srcdir)/kem.c'; fi`
 
+libcommonpth_a-module.o: module.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommonpth_a_CFLAGS) $(CFLAGS) -MT libcommonpth_a-module.o -MD -MP -MF $(DEPDIR)/libcommonpth_a-module.Tpo -c -o libcommonpth_a-module.o `test -f 'module.c' || echo '$(srcdir)/'`module.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libcommonpth_a-module.Tpo $(DEPDIR)/libcommonpth_a-module.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='module.c' object='libcommonpth_a-module.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommonpth_a_CFLAGS) $(CFLAGS) -c -o libcommonpth_a-module.o `test -f 'module.c' || echo '$(srcdir)/'`module.c
+
+libcommonpth_a-module.obj: module.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommonpth_a_CFLAGS) $(CFLAGS) -MT libcommonpth_a-module.obj -MD -MP -MF $(DEPDIR)/libcommonpth_a-module.Tpo -c -o libcommonpth_a-module.obj `if test -f 'module.c'; then $(CYGPATH_W) 'module.c'; else $(CYGPATH_W) '$(srcdir)/module.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libcommonpth_a-module.Tpo $(DEPDIR)/libcommonpth_a-module.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='module.c' object='libcommonpth_a-module.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommonpth_a_CFLAGS) $(CFLAGS) -c -o libcommonpth_a-module.obj `if test -f 'module.c'; then $(CYGPATH_W) 'module.c'; else $(CYGPATH_W) '$(srcdir)/module.c'; fi`
+
 libcommonpth_a-w32-reg.o: w32-reg.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libcommonpth_a_CFLAGS) $(CFLAGS) -MT libcommonpth_a-w32-reg.o -MD -MP -MF $(DEPDIR)/libcommonpth_a-w32-reg.Tpo -c -o libcommonpth_a-w32-reg.o `test -f 'w32-reg.c' || echo '$(srcdir)/'`w32-reg.c
 @am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libcommonpth_a-w32-reg.Tpo $(DEPDIR)/libcommonpth_a-w32-reg.Po
@@ -2876,6 +2964,20 @@ libsimple_pwquery_a-asshelp.obj: asshelp.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='asshelp.c' object='libsimple_pwquery_a-asshelp.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libsimple_pwquery_a_CFLAGS) $(CFLAGS) -c -o libsimple_pwquery_a-asshelp.obj `if test -f 'asshelp.c'; then $(CYGPATH_W) 'asshelp.c'; else $(CYGPATH_W) '$(srcdir)/asshelp.c'; fi`
+
+libgnupg_readline_so-gpgrlhelp.o: gpgrlhelp.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_readline_so_CFLAGS) $(CFLAGS) -MT libgnupg_readline_so-gpgrlhelp.o -MD -MP -MF $(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Tpo -c -o libgnupg_readline_so-gpgrlhelp.o `test -f 'gpgrlhelp.c' || echo '$(srcdir)/'`gpgrlhelp.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Tpo $(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gpgrlhelp.c' object='libgnupg_readline_so-gpgrlhelp.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_readline_so_CFLAGS) $(CFLAGS) -c -o libgnupg_readline_so-gpgrlhelp.o `test -f 'gpgrlhelp.c' || echo '$(srcdir)/'`gpgrlhelp.c
+
+libgnupg_readline_so-gpgrlhelp.obj: gpgrlhelp.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_readline_so_CFLAGS) $(CFLAGS) -MT libgnupg_readline_so-gpgrlhelp.obj -MD -MP -MF $(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Tpo -c -o libgnupg_readline_so-gpgrlhelp.obj `if test -f 'gpgrlhelp.c'; then $(CYGPATH_W) 'gpgrlhelp.c'; else $(CYGPATH_W) '$(srcdir)/gpgrlhelp.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Tpo $(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='gpgrlhelp.c' object='libgnupg_readline_so-gpgrlhelp.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_readline_so_CFLAGS) $(CFLAGS) -c -o libgnupg_readline_so-gpgrlhelp.obj `if test -f 'gpgrlhelp.c'; then $(CYGPATH_W) 'gpgrlhelp.c'; else $(CYGPATH_W) '$(srcdir)/gpgrlhelp.c'; fi`
 
 ID: $(am__tagged_files)
 	$(am__define_uniq_tagged_files); mkid -fID $$unique
@@ -3060,6 +3162,9 @@ check: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) check-am
 all-am: Makefile $(PROGRAMS) $(LIBRARIES)
 installdirs:
+	for dir in "$(DESTDIR)$(modulesdir)"; do \
+	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
+	done
 install: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) install-am
 install-exec: $(BUILT_SOURCES)
@@ -3096,12 +3201,11 @@ maintainer-clean-generic:
 	-test -z "$(MAINTAINERCLEANFILES)" || rm -f $(MAINTAINERCLEANFILES)
 clean: clean-am
 
-clean-am: clean-generic clean-noinstLIBRARIES clean-noinstPROGRAMS \
-	mostlyclean-am
+clean-am: clean-generic clean-modulesPROGRAMS clean-noinstLIBRARIES \
+	clean-noinstPROGRAMS mostlyclean-am
 
 distclean: distclean-am
-		-rm -f ./$(DEPDIR)/gpgrlhelp.Po
-	-rm -f ./$(DEPDIR)/libcommon_a-agent-opt.Po
+		-rm -f ./$(DEPDIR)/libcommon_a-agent-opt.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-asshelp.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-asshelp2.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-audit.Po
@@ -3129,6 +3233,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/libcommon_a-miscellaneous.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-mischelp.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-mkdir_p.Po
+	-rm -f ./$(DEPDIR)/libcommon_a-module.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-name-value.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-openpgp-fpr.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-openpgp-oid.Po
@@ -3185,6 +3290,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/libcommonpth_a-miscellaneous.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-mischelp.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-mkdir_p.Po
+	-rm -f ./$(DEPDIR)/libcommonpth_a-module.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-name-value.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-openpgp-fpr.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-openpgp-oid.Po
@@ -3213,6 +3319,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/libcommonpth_a-xreadline.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-yesno.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-zb32.Po
+	-rm -f ./$(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Po
 	-rm -f ./$(DEPDIR)/libsimple_pwquery_a-asshelp.Po
 	-rm -f ./$(DEPDIR)/libsimple_pwquery_a-simple-pwquery.Po
 	-rm -f ./$(DEPDIR)/t-ccparray.Po
@@ -3255,7 +3362,7 @@ info: info-am
 
 info-am:
 
-install-data-am:
+install-data-am: install-modulesPROGRAMS
 
 install-dvi: install-dvi-am
 
@@ -3284,8 +3391,7 @@ install-ps-am:
 installcheck-am:
 
 maintainer-clean: maintainer-clean-am
-		-rm -f ./$(DEPDIR)/gpgrlhelp.Po
-	-rm -f ./$(DEPDIR)/libcommon_a-agent-opt.Po
+		-rm -f ./$(DEPDIR)/libcommon_a-agent-opt.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-asshelp.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-asshelp2.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-audit.Po
@@ -3313,6 +3419,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libcommon_a-miscellaneous.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-mischelp.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-mkdir_p.Po
+	-rm -f ./$(DEPDIR)/libcommon_a-module.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-name-value.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-openpgp-fpr.Po
 	-rm -f ./$(DEPDIR)/libcommon_a-openpgp-oid.Po
@@ -3369,6 +3476,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libcommonpth_a-miscellaneous.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-mischelp.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-mkdir_p.Po
+	-rm -f ./$(DEPDIR)/libcommonpth_a-module.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-name-value.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-openpgp-fpr.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-openpgp-oid.Po
@@ -3397,6 +3505,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/libcommonpth_a-xreadline.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-yesno.Po
 	-rm -f ./$(DEPDIR)/libcommonpth_a-zb32.Po
+	-rm -f ./$(DEPDIR)/libgnupg_readline_so-gpgrlhelp.Po
 	-rm -f ./$(DEPDIR)/libsimple_pwquery_a-asshelp.Po
 	-rm -f ./$(DEPDIR)/libsimple_pwquery_a-simple-pwquery.Po
 	-rm -f ./$(DEPDIR)/t-ccparray.Po
@@ -3438,24 +3547,25 @@ ps: ps-am
 
 ps-am:
 
-uninstall-am:
+uninstall-am: uninstall-modulesPROGRAMS
 
 .MAKE: all check check-am install install-am install-exec \
 	install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles check check-TESTS \
-	check-am clean clean-generic clean-noinstLIBRARIES \
-	clean-noinstPROGRAMS cscopelist-am ctags ctags-am distclean \
-	distclean-compile distclean-generic distclean-tags distdir dvi \
-	dvi-am html html-am info info-am install install-am \
-	install-data install-data-am install-dvi install-dvi-am \
-	install-exec install-exec-am install-html install-html-am \
-	install-info install-info-am install-man install-pdf \
-	install-pdf-am install-ps install-ps-am install-strip \
-	installcheck installcheck-am installdirs maintainer-clean \
-	maintainer-clean-generic mostlyclean mostlyclean-compile \
-	mostlyclean-generic pdf pdf-am ps ps-am tags tags-am uninstall \
-	uninstall-am
+	check-am clean clean-generic clean-modulesPROGRAMS \
+	clean-noinstLIBRARIES clean-noinstPROGRAMS cscopelist-am ctags \
+	ctags-am distclean distclean-compile distclean-generic \
+	distclean-tags distdir dvi dvi-am html html-am info info-am \
+	install install-am install-data install-data-am install-dvi \
+	install-dvi-am install-exec install-exec-am install-html \
+	install-html-am install-info install-info-am install-man \
+	install-modulesPROGRAMS install-pdf install-pdf-am install-ps \
+	install-ps-am install-strip installcheck installcheck-am \
+	installdirs maintainer-clean maintainer-clean-generic \
+	mostlyclean mostlyclean-compile mostlyclean-generic pdf pdf-am \
+	ps ps-am tags tags-am uninstall uninstall-am \
+	uninstall-modulesPROGRAMS
 
 .PRECIOUS: Makefile
 

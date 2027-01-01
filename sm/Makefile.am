@@ -69,9 +69,9 @@ gpgsm_SOURCES = \
 
 common_libs = ../kbx/libkeybox509.a $(libcommonpth)
 
-gpgsm_LDADD = $(common_libs) ../common/libgpgrl.a \
+gpgsm_LDADD = $(common_libs) \
               $(LIBGCRYPT_LIBS) $(KSBA_LIBS) $(LIBASSUAN_LIBS) \
-              $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(LIBREADLINE) $(LIBINTL) \
+              $(NPTH_LIBS) $(GPG_ERROR_LIBS) $(LIBINTL) \
 	      $(LIBICONV) $(resource_objs) $(NETLIBS)
 gpgsm_LDFLAGS =
 gpgsm_DEPENDENCIES = $(resource_objs)

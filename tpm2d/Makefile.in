@@ -438,6 +438,10 @@ AM_CPPFLAGS = -DLOCALEDIR=\"$(localedir)\" $(am__append_1) \
 	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
 # There is no option of configure for this one: make gpgsm_pgm=PATH.
 gpgsm_pgm = $(bindir)/gpgsm
+
+# How a library of common/module.h is linked.  An automake "program", for
+# there is no libtool here.
+module_ldflags = -shared -Wl,-soname,$@
 resource_objs = 
 
 # Convenience macros

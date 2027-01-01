@@ -30,10 +30,6 @@
 #ifdef HAVE_DOSISH_SYSTEM
 #include <fcntl.h> /* for setmode() */
 #endif
-#ifdef HAVE_LIBREADLINE
-#define GNUPG_LIBREADLINE_H_INCLUDED
-#include <readline/readline.h>
-#endif
 
 #define INCLUDED_BY_MAIN_MODULE 1
 #include "gpg.h"

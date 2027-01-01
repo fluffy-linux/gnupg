@@ -23,7 +23,7 @@ EXTRA_DIST = mkstrtable.awk exaudit.awk exstatus.awk ChangeLog-2011 \
 	     ChangeLog-2011.include w32info-rc.h.in gnupg.ico \
 	     all-tests.scm
 
-noinst_LIBRARIES = libcommon.a libcommonpth.a libgpgrl.a
+noinst_LIBRARIES = libcommon.a libcommonpth.a
 noinst_LIBRARIES += libsimple-pwquery.a
 noinst_PROGRAMS = $(module_tests) $(module_maint_tests)
 if DISABLE_TESTS
@@ -98,7 +98,8 @@ common_sources = \
 	comopt.c comopt.h \
 	compliance.c compliance.h \
 	pkscreening.c pkscreening.h \
-	kem.c
+	kem.c \
+	module.c module.h
 
 if HAVE_W32_SYSTEM
 common_sources += w32-reg.c w32-cmdline.c
@@ -130,8 +131,13 @@ libsimple_pwquery_a_SOURCES = \
 	simple-pwquery.c simple-pwquery.h asshelp.c asshelp.h
 libsimple_pwquery_a_CFLAGS = $(AM_CFLAGS) $(LIBASSUAN_CFLAGS)
 
-libgpgrl_a_SOURCES = \
-        gpgrlhelp.c
+# What alone uses readline: see module.h.
+modulesdir = $(libdir)
+modules_PROGRAMS = libgnupg-readline.so
+libgnupg_readline_so_SOURCES = gpgrlhelp.c
+libgnupg_readline_so_CFLAGS = $(AM_CFLAGS) -fPIC
+libgnupg_readline_so_LDFLAGS = $(module_ldflags)
+libgnupg_readline_so_LDADD = $(LIBREADLINE) $(GPG_ERROR_LIBS)
 
 if MAINTAINER_MODE
 # Note: Due to the dependency on Makefile, the file will always be
