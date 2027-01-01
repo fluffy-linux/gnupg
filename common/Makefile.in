@@ -145,14 +145,15 @@ noinst_PROGRAMS = $(am__EXEEXT_3) $(am__EXEEXT_4)
 @GNUPG_DIRMNGR_PGM_TRUE@am__append_6 = -DGNUPG_DEFAULT_DIRMNGR="\"@GNUPG_DIRMNGR_PGM@\""
 @GNUPG_PROTECT_TOOL_PGM_TRUE@am__append_7 = -DGNUPG_DEFAULT_PROTECT_TOOL="\"@GNUPG_PROTECT_TOOL_PGM@\""
 @GNUPG_DIRMNGR_LDAP_PGM_TRUE@am__append_8 = -DGNUPG_DEFAULT_DIRMNGR_LDAP="\"@GNUPG_DIRMNGR_LDAP_PGM@\""
+@GNUPG_KEYBOXD_PGM_TRUE@am__append_9 = -DGNUPG_DEFAULT_KEYBOXD="\"@GNUPG_KEYBOXD_PGM@\""
 
 # To make the code easier to read we have split home some code into
 # separate source files.
-@HAVE_W32_SYSTEM_TRUE@am__append_9 = w32-reg.c w32-cmdline.c \
+@HAVE_W32_SYSTEM_TRUE@am__append_10 = w32-reg.c w32-cmdline.c \
 @HAVE_W32_SYSTEM_TRUE@	exechelp-w32.c
-@HAVE_W32_SYSTEM_FALSE@am__append_10 = exechelp-posix.c
-@HAVE_W32_SYSTEM_TRUE@am__append_11 = t-w32-reg
-@HAVE_W32_SYSTEM_FALSE@am__append_12 = t-exectool
+@HAVE_W32_SYSTEM_FALSE@am__append_11 = exechelp-posix.c
+@HAVE_W32_SYSTEM_TRUE@am__append_12 = t-w32-reg
+@HAVE_W32_SYSTEM_FALSE@am__append_13 = t-exectool
 subdir = common
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/autobuild.m4 \
@@ -855,8 +856,11 @@ MAINTAINERCLEANFILES = audit-events.h status-codes.h
 AM_CPPFLAGS = -DLOCALEDIR=\"$(localedir)\" $(am__append_1) \
 	$(am__append_2) $(am__append_3) $(am__append_4) \
 	$(am__append_5) $(am__append_6) $(am__append_7) \
-	$(am__append_8)
+	$(am__append_8) $(am__append_9) \
+	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
 AM_CFLAGS = $(LIBGCRYPT_CFLAGS) $(LIBASSUAN_CFLAGS) $(KSBA_CFLAGS)
+# There is no option of configure for this one: make gpgsm_pgm=PATH.
+gpgsm_pgm = $(bindir)/gpgsm
 resource_objs = 
 
 # Convenience macros
@@ -882,7 +886,7 @@ common_sources = common-defs.h util.h utilproto.h fwddecl.h i18n.c \
 	server-help.c server-help.h name-value.c name-value.h recsel.c \
 	recsel.h ksba-io-support.c ksba-io-support.h openpgp-fpr.c \
 	comopt.c comopt.h compliance.c compliance.h pkscreening.c \
-	pkscreening.h kem.c $(am__append_9) $(am__append_10)
+	pkscreening.h kem.c $(am__append_10) $(am__append_11)
 
 # Sources only useful without NPTH.
 without_npth_sources = \
@@ -911,8 +915,8 @@ libgpgrl_a_SOURCES = \
 module_tests = t-stringhelp t-timestuff t-convert t-percent t-gettime \
 	t-sysutils t-sexputil t-session-env t-openpgp-oid t-ssh-utils \
 	t-mapstrings t-zb32 t-mbox-util t-iobuf t-strlist t-name-value \
-	t-ccparray t-recsel t-w32-cmdline t-exechelp $(am__append_11) \
-	$(am__append_12)
+	t-ccparray t-recsel t-w32-cmdline t-exechelp $(am__append_12) \
+	$(am__append_13)
 @MAINTAINER_MODE_FALSE@module_maint_tests = 
 @MAINTAINER_MODE_TRUE@module_maint_tests = t-helpfile
 t_extra_src = t-support.h

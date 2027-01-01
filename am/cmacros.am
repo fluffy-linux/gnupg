@@ -57,6 +57,13 @@ if GNUPG_DIRMNGR_LDAP_PGM
 AM_CPPFLAGS += -DGNUPG_DEFAULT_DIRMNGR_LDAP="\"@GNUPG_DIRMNGR_LDAP_PGM@\""
 endif
 
+if GNUPG_KEYBOXD_PGM
+AM_CPPFLAGS += -DGNUPG_DEFAULT_KEYBOXD="\"@GNUPG_KEYBOXD_PGM@\""
+endif
+# There is no option of configure for this one: make gpgsm_pgm=PATH.
+gpgsm_pgm = $(bindir)/gpgsm
+AM_CPPFLAGS += -DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
+
 if HAVE_W32_SYSTEM
 .rc.o:
 	$(WINDRES) $(DEFAULT_INCLUDES) $(INCLUDES) "$<" "$@"

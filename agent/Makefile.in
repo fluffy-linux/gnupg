@@ -146,7 +146,8 @@ noinst_PROGRAMS = $(am__EXEEXT_2)
 @GNUPG_DIRMNGR_PGM_TRUE@am__append_6 = -DGNUPG_DEFAULT_DIRMNGR="\"@GNUPG_DIRMNGR_PGM@\""
 @GNUPG_PROTECT_TOOL_PGM_TRUE@am__append_7 = -DGNUPG_DEFAULT_PROTECT_TOOL="\"@GNUPG_PROTECT_TOOL_PGM@\""
 @GNUPG_DIRMNGR_LDAP_PGM_TRUE@am__append_8 = -DGNUPG_DEFAULT_DIRMNGR_LDAP="\"@GNUPG_DIRMNGR_LDAP_PGM@\""
-@HAVE_W32_SYSTEM_TRUE@am__append_9 = gpg-agent-w32info.o
+@GNUPG_KEYBOXD_PGM_TRUE@am__append_9 = -DGNUPG_DEFAULT_KEYBOXD="\"@GNUPG_KEYBOXD_PGM@\""
+@HAVE_W32_SYSTEM_TRUE@am__append_10 = gpg-agent-w32info.o
 @DISABLE_TESTS_FALSE@TESTS = $(am__EXEEXT_1)
 subdir = agent
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -539,8 +540,11 @@ EXTRA_DIST = ChangeLog-2011 all-tests.scm \
 AM_CPPFLAGS = -DLOCALEDIR=\"$(localedir)\" $(am__append_1) \
 	$(am__append_2) $(am__append_3) $(am__append_4) \
 	$(am__append_5) $(am__append_6) $(am__append_7) \
-	$(am__append_8)
-resource_objs = $(am__append_9)
+	$(am__append_8) $(am__append_9) \
+	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
+# There is no option of configure for this one: make gpgsm_pgm=PATH.
+gpgsm_pgm = $(bindir)/gpgsm
+resource_objs = $(am__append_10)
 
 # Convenience macros
 libcommon = ../common/libcommon.a

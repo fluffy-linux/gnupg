@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <glob.h>
 #include <unistd.h>
 
 #ifdef HAVE_W32_SYSTEM
@@ -1760,6 +1761,20 @@ keyboxd_socket_name (void)
 }
 
 
+/* If set, 'gnupg_module_name' returns modules from that build
+ * directory.  */
+static char *gnupg_build_directory;
+
+/* Return true if the file names of programs given to configure are to be
+ * used: they are of an installed GnuPG, and neither a build directory nor
+ * a gpgconf.ctl says that the programs are elsewhere.  */
+static int
+default_pgms_p (void)
+{
+  return !gnupg_build_directory && !unix_rootdir (WANTDIR_ROOT);
+}
+
+
 /* Return the default pinentry name.  If RESET is true the internal
    cache is first flushed.  */
 static const char *
@@ -1795,6 +1810,23 @@ get_default_pinentry_name (int reset)
       name = NULL;
     }
 
+#ifdef GNUPG_DEFAULT_PINENTRY
+  /* (Given to configure: a search list, with wildcards.)  */
+  if (!name && default_pgms_p ())
+    {
+      glob_t found;
+
+      if (!glob (GNUPG_DEFAULT_PINENTRY, GLOB_PATHS, NULL, &found))
+        {
+          name = xstrdup (found.gl_pathv[0]);
+          globfree (&found);
+        }
+      else
+        name = xstrdup ("pinentry");
+      gpgrt_annotate_leaked_object (name);
+    }
+#endif
+
   if (!name)
     {
       int i;
@@ -1823,10 +1855,6 @@ get_default_pinentry_name (int reset)
   return name;
 }
 
-
-/* If set, 'gnupg_module_name' returns modules from that build
- * directory.  */
-static char *gnupg_build_directory;
 
 /* For sanity checks.  */
 static int gnupg_module_name_called;
@@ -1890,64 +1918,62 @@ gnupg_module_name (int which)
     {
     case GNUPG_MODULE_NAME_AGENT:
 #ifdef GNUPG_DEFAULT_AGENT
-      return GNUPG_DEFAULT_AGENT;
-#else
-      X(bindir, "agent", "gpg-agent");
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_AGENT;
 #endif
+      X(bindir, "agent", "gpg-agent");
 
     case GNUPG_MODULE_NAME_PINENTRY:
-#ifdef GNUPG_DEFAULT_PINENTRY
-      return GNUPG_DEFAULT_PINENTRY;  /* (Set by a configure option) */
-#else
       return get_default_pinentry_name (0);
-#endif
 
     case GNUPG_MODULE_NAME_SCDAEMON:
 #ifdef GNUPG_DEFAULT_SCDAEMON
-      return GNUPG_DEFAULT_SCDAEMON;
-#else
-      X(libexecdir, "scd", "scdaemon");
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_SCDAEMON;
 #endif
+      X(libexecdir, "scd", "scdaemon");
 
     case GNUPG_MODULE_NAME_TPM2DAEMON:
 #ifdef GNUPG_DEFAULT_TPM2DAEMON
-      return GNUPG_DEFAULT_TPM2DAEMON;
-#else
-      X(libexecdir, "tpm2d", TPM2DAEMON_NAME);
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_TPM2DAEMON;
 #endif
+      X(libexecdir, "tpm2d", TPM2DAEMON_NAME);
 
     case GNUPG_MODULE_NAME_DIRMNGR:
 #ifdef GNUPG_DEFAULT_DIRMNGR
-      return GNUPG_DEFAULT_DIRMNGR;
-#else
-      X(bindir, "dirmngr", DIRMNGR_NAME);
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_DIRMNGR;
 #endif
+      X(bindir, "dirmngr", DIRMNGR_NAME);
 
     case GNUPG_MODULE_NAME_KEYBOXD:
 #ifdef GNUPG_DEFAULT_KEYBOXD
-      return GNUPG_DEFAULT_KEYBOXD;
-#else
-      X(libexecdir, "kbx", KEYBOXD_NAME);
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_KEYBOXD;
 #endif
+      X(libexecdir, "kbx", KEYBOXD_NAME);
 
     case GNUPG_MODULE_NAME_PROTECT_TOOL:
 #ifdef GNUPG_DEFAULT_PROTECT_TOOL
-      return GNUPG_DEFAULT_PROTECT_TOOL;
-#else
-      X(libexecdir, "agent", "gpg-protect-tool");
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_PROTECT_TOOL;
 #endif
+      X(libexecdir, "agent", "gpg-protect-tool");
 
     case GNUPG_MODULE_NAME_DIRMNGR_LDAP:
 #ifdef GNUPG_DEFAULT_DIRMNGR_LDAP
-      return GNUPG_DEFAULT_DIRMNGR_LDAP;
-#else
-      X(libexecdir, "dirmngr", "dirmngr_ldap");
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_DIRMNGR_LDAP;
 #endif
+      X(libexecdir, "dirmngr", "dirmngr_ldap");
 
     case GNUPG_MODULE_NAME_CHECK_PATTERN:
       X(libexecdir, "tools", "gpg-check-pattern");
 
     case GNUPG_MODULE_NAME_GPGSM:
+      if (default_pgms_p ())
+        return GNUPG_DEFAULT_GPGSM;
       X(bindir, "sm", "gpgsm");
 
     case GNUPG_MODULE_NAME_GPG:

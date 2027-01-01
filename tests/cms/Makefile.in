@@ -142,6 +142,7 @@ host_triplet = @host@
 @GNUPG_DIRMNGR_PGM_TRUE@am__append_6 = -DGNUPG_DEFAULT_DIRMNGR="\"@GNUPG_DIRMNGR_PGM@\""
 @GNUPG_PROTECT_TOOL_PGM_TRUE@am__append_7 = -DGNUPG_DEFAULT_PROTECT_TOOL="\"@GNUPG_PROTECT_TOOL_PGM@\""
 @GNUPG_DIRMNGR_LDAP_PGM_TRUE@am__append_8 = -DGNUPG_DEFAULT_DIRMNGR_LDAP="\"@GNUPG_DIRMNGR_LDAP_PGM@\""
+@GNUPG_KEYBOXD_PGM_TRUE@am__append_9 = -DGNUPG_DEFAULT_KEYBOXD="\"@GNUPG_KEYBOXD_PGM@\""
 subdir = tests/cms
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/autobuild.m4 \
@@ -391,7 +392,10 @@ required_pgms = ../../g10/gpg$(EXEEXT) ../../agent/gpg-agent$(EXEEXT) \
 AM_CPPFLAGS = -I$(top_srcdir)/common -DLOCALEDIR=\"$(localedir)\" \
 	$(am__append_1) $(am__append_2) $(am__append_3) \
 	$(am__append_4) $(am__append_5) $(am__append_6) \
-	$(am__append_7) $(am__append_8)
+	$(am__append_7) $(am__append_8) $(am__append_9) \
+	-DGNUPG_DEFAULT_GPGSM="\"$(gpgsm_pgm)\""
+# There is no option of configure for this one: make gpgsm_pgm=PATH.
+gpgsm_pgm = $(bindir)/gpgsm
 resource_objs = 
 
 # Convenience macros
