@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 #     	Copyright (C) 2002 Free Software Foundation, Inc.
 #
 # This file is free software; as a special exception the author gives
@@ -51,7 +51,7 @@ if [ "$1" = "--clean" ]; then
     exit 0
 fi
 
-if [ "$GNUPGHOME" != "`/bin/pwd`" ]; then
+if [ "$GNUPGHOME" != "`/sw/coreutils/bin/pwd`" ]; then
     echo "inittests: please set GNUPGHOME to the test directory" >&2
     exit 1
 fi

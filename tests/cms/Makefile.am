@@ -33,7 +33,7 @@ GPGSM = ../../sm/gpgsm
 # Note that we need to use /bin/pwd so that we don't get into trouble
 # if the shell used for inittests would uses an internal version of
 # pwd which handles symlinks differently.
-OLD_TESTS_ENVIRONMENT = GNUPGHOME=`/bin/pwd` GPG_AGENT_INFO= LC_ALL=C \
+OLD_TESTS_ENVIRONMENT = GNUPGHOME=`/sw/coreutils/bin/pwd` GPG_AGENT_INFO= LC_ALL=C \
                         GNUPG_BUILD_ROOT="$(abs_top_builddir)" \
 			GNUPG_IN_TEST_SUITE=fact \
 	                GPGSM="$(GPGSM)$(EXEEXT)" "$(srcdir)/runtest"

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # potomo - Convert a .po file to an utf-8 encoded .mo file.
 # Copyright 2008 g10 Code GmbH
 # Copyright 2010 Free Software Foundation, Inc.

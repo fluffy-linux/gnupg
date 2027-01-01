@@ -1,4 +1,4 @@
-#!/usr/bin/perl -w
+#!/sw/perl/bin/perl -w
 
 # pgpgroup-to-gpggroup - convert PGP groups to GnuPG groups
 # Copyright (C) 2004 Free Software Foundation, Inc.

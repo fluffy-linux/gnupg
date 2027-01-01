@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 #          Convert A BER or DER encoding to PEM format.
 #
 # Copyright 20032 Free Software Foundation, Inc.

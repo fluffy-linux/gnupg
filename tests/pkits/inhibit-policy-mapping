@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # inhibit-policy-mapping - PKITS Test 4.11                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #

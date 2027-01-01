@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # Get the online version of the GnuPG software version database
 # Copyright (C) 2014  Werner Koch
 #

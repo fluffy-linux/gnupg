@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # Append a signature to an existing detached signature.
 # Copyright (C) 2016 g10 Code GmbH
 #

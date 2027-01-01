@@ -39,7 +39,7 @@ static void
 test_executing_true (void)
 {
   gpg_error_t err;
-  const char *pgmname     = "/bin/true";
+  const char *pgmname     = "/sw/coreutils/bin/true";
   const char *alt_pgmname = "/usr/bin/true";
   const char *argv[]     = { NULL, NULL };
   char *result;
@@ -73,7 +73,7 @@ static void
 test_executing_false (void)
 {
   gpg_error_t err;
-  const char *pgmname     = "/bin/false";
+  const char *pgmname     = "/sw/coreutils/bin/false";
   const char *alt_pgmname = "/usr/bin/false";
   const char *argv[]     = { NULL, NULL };
   char *result;
@@ -102,7 +102,7 @@ static void
 test_executing_cat (const char *vector)
 {
   gpg_error_t err;
-  const char *argv[] = { "/bin/cat", NULL };
+  const char *argv[] = { "/sw/coreutils/bin/cat", NULL };
   char *result;
   size_t len;
 
@@ -136,7 +136,7 @@ static void
 test_catting_cat (void)
 {
   gpg_error_t err;
-  const char *argv[] = { "/bin/cat", "/bin/cat", NULL };
+  const char *argv[] = { "/sw/coreutils/bin/cat", "/sw/coreutils/bin/cat", NULL };
   char *result;
   size_t len;
   estream_t in;

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # lspgpot - script to extract the ownertrust values
 # from PGP keyrings and list them in GnuPG ownertrust format.
 #

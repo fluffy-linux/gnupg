@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # verifying-name-chaining - PKITS Test 4.3                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #

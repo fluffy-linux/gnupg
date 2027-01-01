@@ -1,4 +1,4 @@
-#! /bin/bash
+#!/sw/bash/bin/bash
 # A simple script to build all parts of GnuPG from the git repos.
 #
 # Copyright 2011 Free Software Foundation, Inc.

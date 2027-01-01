@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # mkerrtok - Create error tokens from errors.h
 #            and the C source for gnupg_errortoken
 #	Copyright (C) 2001, 2002 Free Software Foundation, Inc.

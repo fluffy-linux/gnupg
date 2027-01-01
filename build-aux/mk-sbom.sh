@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # mk-sbom.sh - script to create info for an SBOM
 # Copyright (C) 2024 g10 Code GmbH
 #

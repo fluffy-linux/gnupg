@@ -20,7 +20,7 @@
 
 GPGSM = ../../sm/gpgsm
 
-TESTS_ENVIRONMENT = GNUPGHOME=`/bin/pwd` GPG_AGENT_INFO= LC_ALL=C \
+TESTS_ENVIRONMENT = GNUPGHOME=`/sw/coreutils/bin/pwd` GPG_AGENT_INFO= LC_ALL=C \
                     GNUPG_BUILD_ROOT="$(abs_top_builddir)" \
 		    GNUPG_IN_TEST_SUITE=fact \
                     GPGSM=$(GPGSM)$(EXEEXT) silent=yes
@@ -69,7 +69,7 @@ inittests.stamp: inittests
 
 run-all-tests: inittests.stamp
 	@set -e; \
-         GNUPGHOME=`/bin/pwd`; export GNUPGHOME;\
+         GNUPGHOME=`/sw/coreutils/bin/pwd`; export GNUPGHOME;\
          unset GPG_AGENT_INFO; \
          for tst in $(testscripts); do \
            if ./$${tst}; then : ; \

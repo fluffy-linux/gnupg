@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # gpg-authcode-sign.sh - Wrapper for osslsigncode
 # Copyright (C) 2024 g10 Code GmbH
 #

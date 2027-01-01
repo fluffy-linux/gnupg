@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # Sample script for scdaemon event mechanism.
 
 #exec >>/tmp/scd-event.log

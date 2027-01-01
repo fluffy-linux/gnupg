@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # Use this for your test suites when a POSIX shell is available.
 #
 # The encrypted keys in your test suite that you expect to work must

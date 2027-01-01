@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+#!/sw/python/bin/python3
 # Use this for your test suites when a python interpreter is available.
 #
 # The encrypted keys in your test suite that you expect to work must

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # mail a compressed version of the current translation to the Last-Translator
 #
 

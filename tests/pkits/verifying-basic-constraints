@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # verifying-basic-constraints - PKITS Test 4.6                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #

@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/sw/bash/bin/bash
 
 # remove any prior TPM contents
 rm -f NVChip h*.bin *.permall

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # mkerrors - Extract error strings from errors.h
 #            and create C source for gnupg_strerror
 #	Copyright (C) 2001 Free Software Foundation, Inc.

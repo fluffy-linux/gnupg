@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # delta-crls - PKITS Test 4.15                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #

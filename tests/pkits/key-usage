@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # key-usage - PKITS Test 4.7                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #

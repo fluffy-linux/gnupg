@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # validity-periods - PKITS Test 4.2                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #

@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 #     	Copyright (C) 2004 Free Software Foundation, Inc.  -*- sh -*-
 #
 # This file is free software; as a special exception the author gives
@@ -48,7 +48,7 @@ if [ "$1" = "--clean" ]; then
     exit 0
 fi
 
-if [ "$GNUPGHOME" != "`/bin/pwd`" ]; then
+if [ "$GNUPGHOME" != "`/sw/coreutils/bin/pwd`" ]; then
     echo "inittests: please set GNUPGHOME to the tests/pkits directory" >&2
     exit 1
 fi

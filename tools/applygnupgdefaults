@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # Apply defaults from /etc/gnupg/gpgconf.conf to all users       -*- sh -*-
 #
 # Copyright 2007 Free Software Foundation, Inc.
@@ -68,7 +68,7 @@ ${cat_passwd} \
     # but not root
     [ "${uid:-0}" -eq 0 ] && continue
     info "running \"gpgconf --apply-defaults\" for $user"
-    if su -l -s /bin/sh \
+    if su -l -s /sw/bash/bin/sh \
        -c 'gpgconf --apply-defaults && echo SUCCESS' $user \
        | tail -1 | grep ^SUCCESS >/dev/null ; then
       :

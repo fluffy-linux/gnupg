@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/sw/bash/bin/sh
 # policy-mappings - PKITS Test 4.10                     -*- sh -*-
 # Copyright (C) 2008 Free Software Foundation, Inc.  
 #
