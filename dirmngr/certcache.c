@@ -25,6 +25,7 @@
 #include <assert.h>
 #include <sys/types.h>
 #include <dirent.h>
+#include <glob.h>
 #include <npth.h>
 
 #include "dirmngr.h"
@@ -697,21 +698,43 @@ load_certs_from_system (void)
 
   return 0;
 
-#else /*!HAVE_W32_SYSTEM*/
+#elif defined(DEFAULT_TRUST_STORE_PATH)
+
+  /* Given to configure: a search list of directories, each with OpenSSL's
+   * hash links to the certificates to trust, one to a file.  */
+  glob_t dirs, files;
+  size_t i, j;
+  char *pattern;
+
+  if (glob (DEFAULT_TRUST_STORE_PATH, GLOB_PATHS, NULL, &dirs))
+    return 0;
+  for (i = 0; i < dirs.gl_pathc; i++)
+    {
+      pattern = make_filename (dirs.gl_pathv[i], "????????.[0-9]", NULL);
+      if (!glob (pattern, 0, NULL, &files))
+        {
+          for (j = 0; j < files.gl_pathc; j++)
+            load_certs_from_file (files.gl_pathv[j],
+                                  CERTTRUST_CLASS_SYSTEM, 0);
+          globfree (&files);
+        }
+      xfree (pattern);
+    }
+  globfree (&dirs);
+
+  return 0;
+
+#else /*!HAVE_W32_SYSTEM && !DEFAULT_TRUST_STORE_PATH*/
 
   /* A list of certificate bundles to try.  */
   static struct {
     const char *name;
   } table[] = {
-#ifdef DEFAULT_TRUST_STORE_FILE
-    { DEFAULT_TRUST_STORE_FILE }
-#else
     { "/etc/ssl/ca-bundle.pem" },
     { "/etc/ssl/certs/ca-certificates.crt" },
     { "/etc/pki/tls/cert.pem" },
     { "/usr/local/share/certs/ca-root-nss.crt" },
     { "/etc/ssl/cert.pem" }
-#endif /*!DEFAULT_TRUST_STORE_FILE*/
   };
   int idx;
   gpg_error_t err = 0;
@@ -725,7 +748,7 @@ load_certs_from_system (void)
       }
 
   return err;
-#endif /*!HAVE_W32_SYSTEM*/
+#endif /*!HAVE_W32_SYSTEM && !DEFAULT_TRUST_STORE_PATH*/
 }
 
 

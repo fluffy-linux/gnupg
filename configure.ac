@@ -1046,17 +1046,17 @@ fi
 #
 # Allow to set a fixed trust store file for system provided certificates.
 #
-AC_ARG_WITH([default-trust-store-file],
-            [AS_HELP_STRING([--with-default-trust-store-file=FILE],
-                            [Use FILE as system trust store])],
-            default_trust_store_file="$withval",
-            default_trust_store_file="")
-if test x"$default_trust_store_file" = xno;then
-  default_trust_store_file=""
+AC_ARG_WITH([default-trust-store-path],
+            [AS_HELP_STRING([--with-default-trust-store-path=DIRS],
+                            [Use the certificates in DIRS as system trust store])],
+            default_trust_store_path="$withval",
+            default_trust_store_path="")
+if test x"$default_trust_store_path" = xno;then
+  default_trust_store_path=""
 fi
-if test x"$default_trust_store_file" != x ; then
-  AC_DEFINE_UNQUOTED([DEFAULT_TRUST_STORE_FILE],
-    ["$default_trust_store_file"], [Use as default system trust store file])
+if test x"$default_trust_store_path" != x ; then
+  AC_DEFINE_UNQUOTED([DEFAULT_TRUST_STORE_PATH],
+    ["$default_trust_store_path"], [Directories of the system's trusted certificates])
 fi
 
 

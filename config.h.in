@@ -44,8 +44,8 @@
 /* Defined if TPM2D to be build */
 #undef BUILD_WITH_TPM2D
 
-/* Use as default system trust store file */
-#undef DEFAULT_TRUST_STORE_FILE
+/* Directories of the system's trusted certificates */
+#undef DEFAULT_TRUST_STORE_PATH
 
 /* The default keyserver for dirmngr to use, if none is explicitly given */
 #undef DIRMNGR_DEFAULT_KEYSERVER

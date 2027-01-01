@@ -959,7 +959,7 @@ enable_npth_debug
 enable_ntbtls
 with_ntbtls_prefix
 enable_gnutls
-with_default_trust_store_file
+with_default_trust_store_path
 enable_ldap
 with_ldap
 with_mailprog
@@ -1723,8 +1723,8 @@ Optional Packages:
   --with-npth-prefix=PFX  prefix where NPTH is installed (optional)
   --with-ntbtls-prefix=PFX
                           prefix where NTBTLS is installed (optional)
-  --with-default-trust-store-file=FILE
-                          Use FILE as system trust store
+  --with-default-trust-store-path=DIRS
+                          Use the certificates in DIRS as system trust store
   --with-ldap=DIR         look for the LDAP library in DIR
   --with-mailprog=NAME    use "NAME -t" for mail transport
   --with-gnu-ld           assume the C compiler uses GNU ld default=no
@@ -10126,20 +10126,20 @@ fi
 # Allow to set a fixed trust store file for system provided certificates.
 #
 
-# Check whether --with-default-trust-store-file was given.
-if test "${with_default_trust_store_file+set}" = set; then :
-  withval=$with_default_trust_store_file; default_trust_store_file="$withval"
+# Check whether --with-default-trust-store-path was given.
+if test "${with_default_trust_store_path+set}" = set; then :
+  withval=$with_default_trust_store_path; default_trust_store_path="$withval"
 else
-  default_trust_store_file=""
+  default_trust_store_path=""
 fi
 
-if test x"$default_trust_store_file" = xno;then
-  default_trust_store_file=""
+if test x"$default_trust_store_path" = xno;then
+  default_trust_store_path=""
 fi
-if test x"$default_trust_store_file" != x ; then
+if test x"$default_trust_store_path" != x ; then
 
 cat >>confdefs.h <<_ACEOF
-#define DEFAULT_TRUST_STORE_FILE "$default_trust_store_file"
+#define DEFAULT_TRUST_STORE_PATH "$default_trust_store_path"
 _ACEOF
 
 fi
