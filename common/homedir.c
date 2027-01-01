@@ -270,6 +270,10 @@ create_common_conf (const char *dname)
   estream_t fp;
   char *fcommon;
 
+  /* (It need not be installed.)  */
+  if (gnupg_access (gnupg_module_name (GNUPG_MODULE_NAME_KEYBOXD), X_OK))
+    return;
+
   fcommon = make_filename (dname, "common.conf", NULL);
   fp = es_fopen (fcommon, "wx,mode=-rw-r");
   if (!fp)
