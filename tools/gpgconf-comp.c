@@ -931,7 +931,18 @@ keyboxd_runtime_change (int killflag)
 }
 
 
-/* Launch the gpg-agent or the dirmngr if not already running.  */
+/* Return true if the program of COMPONENT, which has a module name, is
+ * installed.  If not, ERRNO says why.  */
+static int
+component_installed_p (int component)
+{
+  return !gnupg_access (gnupg_module_name (gc_component[component].module_name),
+                        X_OK);
+}
+
+
+/* Launch the gpg-agent or the dirmngr if not already running.  With -1
+ * for COMPONENT all the daemons that are installed.  */
 gpg_error_t
 gc_component_launch (int component)
 {
@@ -944,9 +955,9 @@ gc_component_launch (int component)
   if (component < 0)
     {
       err = gc_component_launch (GC_COMPONENT_GPG_AGENT);
-      if (!err)
+      if (!err && component_installed_p (GC_COMPONENT_KEYBOXD))
         err = gc_component_launch (GC_COMPONENT_KEYBOXD);
-      if (!err)
+      if (!err && component_installed_p (GC_COMPONENT_DIRMNGR))
         err = gc_component_launch (GC_COMPONENT_DIRMNGR);
       return err;
     }
@@ -956,6 +967,14 @@ gc_component_launch (int component)
         || component == GC_COMPONENT_DIRMNGR))
     {
       log_error ("%s\n", _("Component not suitable for launching"));
+      gpgconf_failure (0);
+    }
+
+  if (!component_installed_p (component))
+    {
+      gc_error (0, errno, "%s is not installed: '%s'",
+                gc_component[component].name,
+                gnupg_module_name (gc_component[component].module_name));
       gpgconf_failure (0);
     }
 
@@ -1371,8 +1390,11 @@ gc_component_check_options (int component, estream_t out, const char *conf_file)
 
   result = 0;
   errlines = NULL;
-  err = gpgrt_process_spawn (pgmname, argv, GPGRT_PROCESS_STDERR_PIPE,
-                             NULL, &proc);
+  /* (The new process would have no way to say that it isn't there.)  */
+  err = gnupg_access (pgmname, X_OK);
+  if (!err)
+    err = gpgrt_process_spawn (pgmname, argv, GPGRT_PROCESS_STDERR_PIPE,
+                               NULL, &proc);
   if (err)
     result |= 1; /* Program could not be run.  */
   else
@@ -1755,9 +1777,12 @@ retrieve_options_from_program (gc_component_id_t component, int only_installed)
              ? gnupg_module_name (gc_component[component].module_name)
              : gc_component[component].program );
 
-  if (only_installed && gnupg_access (pgmname, X_OK))
+  if (gnupg_access (pgmname, X_OK))
     {
-      return;  /* The component is not installed.  */
+      if (only_installed)
+        return;
+      gc_error (1, errno, "%s is not installed: '%s'",
+                gc_component[component].name, pgmname);
     }
 
 
