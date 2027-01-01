@@ -130,6 +130,13 @@ gpg_connect_agent_LDADD = $(common_libs) \
                           $(LIBINTL) $(NETLIBS) $(LIBICONV) \
                           $(gpg_connect_agent_rc_objs)
 
+# What alone runs a shell: see ../common/module.h.
+modulesdir = $(libdir)
+modules_PROGRAMS = libgnupg-shell.so
+libgnupg_shell_so_SOURCES = shell-module.c
+libgnupg_shell_so_CFLAGS = $(AM_CFLAGS) -fPIC
+libgnupg_shell_so_LDFLAGS = $(module_ldflags)
+libgnupg_shell_so_LDADD =
 
 gpg_card_SOURCES   = \
 	gpg-card.c \

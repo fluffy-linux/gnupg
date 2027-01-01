@@ -159,6 +159,7 @@ noinst_PROGRAMS = clean-sat$(EXEEXT) make-dns-cert$(EXEEXT) \
 	$(am__EXEEXT_6) $(am__EXEEXT_7)
 @BUILD_GPGTAR_TRUE@am__append_13 = gpgtar
 @BUILD_GPGTAR_FALSE@am__append_14 = gpgtar
+modules_PROGRAMS = libgnupg-shell.so$(EXEEXT)
 subdir = tools
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/m4/autobuild.m4 \
@@ -192,11 +193,13 @@ CONFIG_CLEAN_VPATH_FILES =
 @HAVE_W32_SYSTEM_TRUE@am__EXEEXT_3 = gpgconf-w32$(EXEEXT)
 @BUILD_GPGTAR_TRUE@am__EXEEXT_4 = gpgtar$(EXEEXT)
 am__installdirs = "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libexecdir)" \
-	"$(DESTDIR)$(bindir)" "$(DESTDIR)$(sbindir)"
+	"$(DESTDIR)$(modulesdir)" "$(DESTDIR)$(bindir)" \
+	"$(DESTDIR)$(sbindir)"
 @HAVE_W32_SYSTEM_FALSE@am__EXEEXT_5 = gpg-auth$(EXEEXT)
 am__EXEEXT_6 = t-mime-maker$(EXEEXT)
 @BUILD_GPGTAR_FALSE@am__EXEEXT_7 = gpgtar$(EXEEXT)
-PROGRAMS = $(bin_PROGRAMS) $(libexec_PROGRAMS) $(noinst_PROGRAMS)
+PROGRAMS = $(bin_PROGRAMS) $(libexec_PROGRAMS) $(modules_PROGRAMS) \
+	$(noinst_PROGRAMS)
 clean_sat_SOURCES = clean-sat.c
 clean_sat_OBJECTS = clean-sat.$(OBJEXT)
 clean_sat_LDADD = $(LDADD)
@@ -311,6 +314,12 @@ gpgtar_DEPENDENCIES = $(libcommon) $(am__DEPENDENCIES_1) \
 	$(am__DEPENDENCIES_1) $(gpgtar_rc_objs)
 gpgtar_LINK = $(CCLD) $(gpgtar_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) \
 	$(LDFLAGS) -o $@
+am_libgnupg_shell_so_OBJECTS =  \
+	libgnupg_shell_so-shell-module.$(OBJEXT)
+libgnupg_shell_so_OBJECTS = $(am_libgnupg_shell_so_OBJECTS)
+libgnupg_shell_so_DEPENDENCIES =
+libgnupg_shell_so_LINK = $(CCLD) $(libgnupg_shell_so_CFLAGS) $(CFLAGS) \
+	$(libgnupg_shell_so_LDFLAGS) $(LDFLAGS) -o $@
 make_dns_cert_SOURCES = make-dns-cert.c
 make_dns_cert_OBJECTS = make-dns-cert.$(OBJEXT)
 make_dns_cert_LDADD = $(LDADD)
@@ -398,6 +407,7 @@ am__depfiles_remade = ./$(DEPDIR)/card-call-scd.Po \
 	./$(DEPDIR)/gpgtar-gpgtar-create.Po \
 	./$(DEPDIR)/gpgtar-gpgtar-extract.Po \
 	./$(DEPDIR)/gpgtar-gpgtar-list.Po ./$(DEPDIR)/gpgtar-gpgtar.Po \
+	./$(DEPDIR)/libgnupg_shell_so-shell-module.Po \
 	./$(DEPDIR)/make-dns-cert.Po ./$(DEPDIR)/mime-maker.Po \
 	./$(DEPDIR)/rfc822parse.Po ./$(DEPDIR)/t-mime-maker.Po \
 	./$(DEPDIR)/watchgnupg.Po
@@ -424,14 +434,16 @@ SOURCES = clean-sat.c $(gpg_auth_SOURCES) $(gpg_card_SOURCES) \
 	$(gpg_wks_client_SOURCES) $(gpg_wks_server_SOURCES) \
 	$(gpgconf_SOURCES) $(gpgconf_w32_SOURCES) \
 	$(gpgparsemail_SOURCES) gpgsplit.c $(gpgtar_SOURCES) \
-	make-dns-cert.c $(t_mime_maker_SOURCES) $(watchgnupg_SOURCES)
+	$(libgnupg_shell_so_SOURCES) make-dns-cert.c \
+	$(t_mime_maker_SOURCES) $(watchgnupg_SOURCES)
 DIST_SOURCES = clean-sat.c $(gpg_auth_SOURCES) $(gpg_card_SOURCES) \
 	$(gpg_check_pattern_SOURCES) $(gpg_connect_agent_SOURCES) \
 	$(gpg_mail_tube_SOURCES) $(gpg_pair_tool_SOURCES) \
 	$(gpg_wks_client_SOURCES) $(gpg_wks_server_SOURCES) \
 	$(gpgconf_SOURCES) $(gpgconf_w32_SOURCES) \
 	$(gpgparsemail_SOURCES) gpgsplit.c $(gpgtar_SOURCES) \
-	make-dns-cert.c $(t_mime_maker_SOURCES) $(watchgnupg_SOURCES)
+	$(libgnupg_shell_so_SOURCES) make-dns-cert.c \
+	$(t_mime_maker_SOURCES) $(watchgnupg_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -517,7 +529,6 @@ DNSLIBS = @DNSLIBS@
 ECHO_C = @ECHO_C@
 ECHO_N = @ECHO_N@
 ECHO_T = @ECHO_T@
-EGREP = @EGREP@
 ENCFS = @ENCFS@
 ETAGS = @ETAGS@
 EXEEXT = @EXEEXT@
@@ -540,7 +551,6 @@ GPG_ERROR_CONFIG = @GPG_ERROR_CONFIG@
 GPG_ERROR_LIBS = @GPG_ERROR_LIBS@
 GPG_ERROR_MT_CFLAGS = @GPG_ERROR_MT_CFLAGS@
 GPG_ERROR_MT_LIBS = @GPG_ERROR_MT_LIBS@
-GREP = @GREP@
 HAVE_LIBTSS = @HAVE_LIBTSS@
 INSTALL = @INSTALL@
 INSTALL_DATA = @INSTALL_DATA@
@@ -670,6 +680,7 @@ pdfdir = @pdfdir@
 prefix = @prefix@
 program_transform_name = @program_transform_name@
 psdir = @psdir@
+runstatedir = @runstatedir@
 sbindir = @sbindir@
 sharedstatedir = @sharedstatedir@
 srcdir = @srcdir@
@@ -754,6 +765,13 @@ gpg_connect_agent_LDADD = $(common_libs) \
                           $(LIBINTL) $(NETLIBS) $(LIBICONV) \
                           $(gpg_connect_agent_rc_objs)
 
+
+# What alone runs a shell: see ../common/module.h.
+modulesdir = $(libdir)
+libgnupg_shell_so_SOURCES = shell-module.c
+libgnupg_shell_so_CFLAGS = $(AM_CFLAGS) -fPIC
+libgnupg_shell_so_LDFLAGS = $(module_ldflags)
+libgnupg_shell_so_LDADD = 
 gpg_card_SOURCES = \
 	gpg-card.c \
 	gpg-card.h     \
@@ -991,6 +1009,48 @@ uninstall-libexecPROGRAMS:
 
 clean-libexecPROGRAMS:
 	-test -z "$(libexec_PROGRAMS)" || rm -f $(libexec_PROGRAMS)
+install-modulesPROGRAMS: $(modules_PROGRAMS)
+	@$(NORMAL_INSTALL)
+	@list='$(modules_PROGRAMS)'; test -n "$(modulesdir)" || list=; \
+	if test -n "$$list"; then \
+	  echo " $(MKDIR_P) '$(DESTDIR)$(modulesdir)'"; \
+	  $(MKDIR_P) "$(DESTDIR)$(modulesdir)" || exit 1; \
+	fi; \
+	for p in $$list; do echo "$$p $$p"; done | \
+	sed 's/$(EXEEXT)$$//' | \
+	while read p p1; do if test -f $$p \
+	  ; then echo "$$p"; echo "$$p"; else :; fi; \
+	done | \
+	sed -e 'p;s,.*/,,;n;h' \
+	    -e 's|.*|.|' \
+	    -e 'p;x;s,.*/,,;s/$(EXEEXT)$$//;$(transform);s/$$/$(EXEEXT)/' | \
+	sed 'N;N;N;s,\n, ,g' | \
+	$(AWK) 'BEGIN { files["."] = ""; dirs["."] = 1 } \
+	  { d=$$3; if (dirs[d] != 1) { print "d", d; dirs[d] = 1 } \
+	    if ($$2 == $$4) files[d] = files[d] " " $$1; \
+	    else { print "f", $$3 "/" $$4, $$1; } } \
+	  END { for (d in files) print "f", d, files[d] }' | \
+	while read type dir files; do \
+	    if test "$$dir" = .; then dir=; else dir=/$$dir; fi; \
+	    test -z "$$files" || { \
+	      echo " $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files '$(DESTDIR)$(modulesdir)$$dir'"; \
+	      $(INSTALL_PROGRAM_ENV) $(INSTALL_PROGRAM) $$files "$(DESTDIR)$(modulesdir)$$dir" || exit $$?; \
+	    } \
+	; done
+
+uninstall-modulesPROGRAMS:
+	@$(NORMAL_UNINSTALL)
+	@list='$(modules_PROGRAMS)'; test -n "$(modulesdir)" || list=; \
+	files=`for p in $$list; do echo "$$p"; done | \
+	  sed -e 'h;s,^.*/,,;s/$(EXEEXT)$$//;$(transform)' \
+	      -e 's/$$/$(EXEEXT)/' \
+	`; \
+	test -n "$$list" || exit 0; \
+	echo " ( cd '$(DESTDIR)$(modulesdir)' && rm -f" $$files ")"; \
+	cd "$(DESTDIR)$(modulesdir)" && rm -f $$files
+
+clean-modulesPROGRAMS:
+	-test -z "$(modules_PROGRAMS)" || rm -f $(modules_PROGRAMS)
 
 clean-noinstPROGRAMS:
 	-test -z "$(noinst_PROGRAMS)" || rm -f $(noinst_PROGRAMS)
@@ -1050,6 +1110,10 @@ gpgsplit$(EXEEXT): $(gpgsplit_OBJECTS) $(gpgsplit_DEPENDENCIES) $(EXTRA_gpgsplit
 gpgtar$(EXEEXT): $(gpgtar_OBJECTS) $(gpgtar_DEPENDENCIES) $(EXTRA_gpgtar_DEPENDENCIES) 
 	@rm -f gpgtar$(EXEEXT)
 	$(AM_V_CCLD)$(gpgtar_LINK) $(gpgtar_OBJECTS) $(gpgtar_LDADD) $(LIBS)
+
+libgnupg-shell.so$(EXEEXT): $(libgnupg_shell_so_OBJECTS) $(libgnupg_shell_so_DEPENDENCIES) $(EXTRA_libgnupg_shell_so_DEPENDENCIES) 
+	@rm -f libgnupg-shell.so$(EXEEXT)
+	$(AM_V_CCLD)$(libgnupg_shell_so_LINK) $(libgnupg_shell_so_OBJECTS) $(libgnupg_shell_so_LDADD) $(LIBS)
 
 make-dns-cert$(EXEEXT): $(make_dns_cert_OBJECTS) $(make_dns_cert_DEPENDENCIES) $(EXTRA_make_dns_cert_DEPENDENCIES) 
 	@rm -f make-dns-cert$(EXEEXT)
@@ -1175,6 +1239,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpgtar-gpgtar-extract.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpgtar-gpgtar-list.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gpgtar-gpgtar.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/libgnupg_shell_so-shell-module.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/make-dns-cert.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/mime-maker.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/rfc822parse.Po@am__quote@ # am--include-marker
@@ -1537,6 +1602,20 @@ gpgtar-gpgtar-list.obj: gpgtar-list.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(gpgtar_CFLAGS) $(CFLAGS) -c -o gpgtar-gpgtar-list.obj `if test -f 'gpgtar-list.c'; then $(CYGPATH_W) 'gpgtar-list.c'; else $(CYGPATH_W) '$(srcdir)/gpgtar-list.c'; fi`
 
+libgnupg_shell_so-shell-module.o: shell-module.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_shell_so_CFLAGS) $(CFLAGS) -MT libgnupg_shell_so-shell-module.o -MD -MP -MF $(DEPDIR)/libgnupg_shell_so-shell-module.Tpo -c -o libgnupg_shell_so-shell-module.o `test -f 'shell-module.c' || echo '$(srcdir)/'`shell-module.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_shell_so-shell-module.Tpo $(DEPDIR)/libgnupg_shell_so-shell-module.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='shell-module.c' object='libgnupg_shell_so-shell-module.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_shell_so_CFLAGS) $(CFLAGS) -c -o libgnupg_shell_so-shell-module.o `test -f 'shell-module.c' || echo '$(srcdir)/'`shell-module.c
+
+libgnupg_shell_so-shell-module.obj: shell-module.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_shell_so_CFLAGS) $(CFLAGS) -MT libgnupg_shell_so-shell-module.obj -MD -MP -MF $(DEPDIR)/libgnupg_shell_so-shell-module.Tpo -c -o libgnupg_shell_so-shell-module.obj `if test -f 'shell-module.c'; then $(CYGPATH_W) 'shell-module.c'; else $(CYGPATH_W) '$(srcdir)/shell-module.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/libgnupg_shell_so-shell-module.Tpo $(DEPDIR)/libgnupg_shell_so-shell-module.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='shell-module.c' object='libgnupg_shell_so-shell-module.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(libgnupg_shell_so_CFLAGS) $(CFLAGS) -c -o libgnupg_shell_so-shell-module.obj `if test -f 'shell-module.c'; then $(CYGPATH_W) 'shell-module.c'; else $(CYGPATH_W) '$(srcdir)/shell-module.c'; fi`
+
 ID: $(am__tagged_files)
 	$(am__define_uniq_tagged_files); mkid -fID $$unique
 tags: tags-am
@@ -1719,7 +1798,7 @@ check-am: all-am
 check: check-am
 all-am: Makefile $(PROGRAMS) $(SCRIPTS)
 installdirs:
-	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libexecdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(sbindir)"; do \
+	for dir in "$(DESTDIR)$(bindir)" "$(DESTDIR)$(libexecdir)" "$(DESTDIR)$(modulesdir)" "$(DESTDIR)$(bindir)" "$(DESTDIR)$(sbindir)"; do \
 	  test -z "$$dir" || $(MKDIR_P) "$$dir"; \
 	done
 install: install-am
@@ -1755,7 +1834,7 @@ maintainer-clean-generic:
 clean: clean-am
 
 clean-am: clean-binPROGRAMS clean-generic clean-libexecPROGRAMS \
-	clean-noinstPROGRAMS mostlyclean-am
+	clean-modulesPROGRAMS clean-noinstPROGRAMS mostlyclean-am
 
 distclean: distclean-am
 		-rm -f ./$(DEPDIR)/card-call-scd.Po
@@ -1794,6 +1873,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/gpgtar-gpgtar-extract.Po
 	-rm -f ./$(DEPDIR)/gpgtar-gpgtar-list.Po
 	-rm -f ./$(DEPDIR)/gpgtar-gpgtar.Po
+	-rm -f ./$(DEPDIR)/libgnupg_shell_so-shell-module.Po
 	-rm -f ./$(DEPDIR)/make-dns-cert.Po
 	-rm -f ./$(DEPDIR)/mime-maker.Po
 	-rm -f ./$(DEPDIR)/rfc822parse.Po
@@ -1815,7 +1895,7 @@ info: info-am
 
 info-am:
 
-install-data-am:
+install-data-am: install-modulesPROGRAMS
 
 install-dvi: install-dvi-am
 
@@ -1881,6 +1961,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/gpgtar-gpgtar-extract.Po
 	-rm -f ./$(DEPDIR)/gpgtar-gpgtar-list.Po
 	-rm -f ./$(DEPDIR)/gpgtar-gpgtar.Po
+	-rm -f ./$(DEPDIR)/libgnupg_shell_so-shell-module.Po
 	-rm -f ./$(DEPDIR)/make-dns-cert.Po
 	-rm -f ./$(DEPDIR)/mime-maker.Po
 	-rm -f ./$(DEPDIR)/rfc822parse.Po
@@ -1903,27 +1984,29 @@ ps-am:
 
 uninstall-am: uninstall-binPROGRAMS uninstall-binSCRIPTS \
 	uninstall-libexecPROGRAMS uninstall-local \
-	uninstall-sbinSCRIPTS
+	uninstall-modulesPROGRAMS uninstall-sbinSCRIPTS
 
 .MAKE: check-am install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles check check-TESTS \
 	check-am clean clean-binPROGRAMS clean-generic \
-	clean-libexecPROGRAMS clean-noinstPROGRAMS cscopelist-am ctags \
-	ctags-am distclean distclean-compile distclean-generic \
-	distclean-tags distdir dvi dvi-am html html-am info info-am \
-	install install-am install-binPROGRAMS install-binSCRIPTS \
-	install-data install-data-am install-dvi install-dvi-am \
-	install-exec install-exec-am install-exec-local install-html \
+	clean-libexecPROGRAMS clean-modulesPROGRAMS \
+	clean-noinstPROGRAMS cscopelist-am ctags ctags-am distclean \
+	distclean-compile distclean-generic distclean-tags distdir dvi \
+	dvi-am html html-am info info-am install install-am \
+	install-binPROGRAMS install-binSCRIPTS install-data \
+	install-data-am install-dvi install-dvi-am install-exec \
+	install-exec-am install-exec-local install-html \
 	install-html-am install-info install-info-am \
-	install-libexecPROGRAMS install-man install-pdf install-pdf-am \
-	install-ps install-ps-am install-sbinSCRIPTS install-strip \
-	installcheck installcheck-am installdirs maintainer-clean \
-	maintainer-clean-generic mostlyclean mostlyclean-compile \
-	mostlyclean-generic pdf pdf-am ps ps-am tags tags-am uninstall \
-	uninstall-am uninstall-binPROGRAMS uninstall-binSCRIPTS \
+	install-libexecPROGRAMS install-man install-modulesPROGRAMS \
+	install-pdf install-pdf-am install-ps install-ps-am \
+	install-sbinSCRIPTS install-strip installcheck installcheck-am \
+	installdirs maintainer-clean maintainer-clean-generic \
+	mostlyclean mostlyclean-compile mostlyclean-generic pdf pdf-am \
+	ps ps-am tags tags-am uninstall uninstall-am \
+	uninstall-binPROGRAMS uninstall-binSCRIPTS \
 	uninstall-libexecPROGRAMS uninstall-local \
-	uninstall-sbinSCRIPTS
+	uninstall-modulesPROGRAMS uninstall-sbinSCRIPTS
 
 .PRECIOUS: Makefile
 
