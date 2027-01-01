@@ -580,8 +580,12 @@ start_new_service (assuan_context_t *r_ctx,
               gpgrt_process_release (proc);
             }
 #else /*!W32*/
-          err = gpgrt_process_spawn (program? program : program_name, argv,
-                                     0, NULL, NULL);
+          /* The new process would have no way to say that the program
+           * isn't there, and it need not be installed.  */
+          err = gnupg_access (program? program : program_name, X_OK);
+          if (!err)
+            err = gpgrt_process_spawn (program? program : program_name, argv,
+                                       0, NULL, NULL);
 #endif /*!W32*/
           if (err)
             log_error ("failed to start %s '%s': %s\n",
