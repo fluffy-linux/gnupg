@@ -26,6 +26,9 @@
 #include <errno.h>
 #include <ctype.h>
 #include <assuan.h>
+#include <fcntl.h>
+#include <spawn.h>
+#include <sys/wait.h>
 #include <unistd.h>
 #include <assert.h>
 
@@ -1930,7 +1933,7 @@ main (int argc, char **argv)
 "/showvar               Show all variables.\n"
 "/definq NAME VAR       Use content of VAR for inquiries with NAME.\n"
 "/definqfile NAME FILE  Use content of FILE for inquiries with NAME.\n"
-"/definqprog NAME PGM   Run PGM for inquiries with NAME.\n"
+"/definqprog NAME PGM   Run PGM, without a shell, for inquiries with NAME.\n"
 "/datafile [NAME]       Write all D line content to file NAME.\n"
 "/showdef               Print all definitions.\n"
 "/cleardef              Delete all definitions.\n"
@@ -2021,6 +2024,60 @@ main (int argc, char **argv)
 }
 
 
+/* Run COMMAND, a program, by its file name or to be found by PATH, and its
+ * arguments, all separated by blanks; there is no shell.  Return a stream
+ * to read its output from, and its process id at R_PID.  On error NULL is
+ * returned and ERRNO is set.  */
+static FILE *
+start_prog (const char *command, pid_t *r_pid)
+{
+  posix_spawn_file_actions_t actions;
+  char **argv;
+  int i, n, err;
+  int fds[2];
+  FILE *fp;
+
+  argv = strtokenize (command, " \t");
+  if (!argv)
+    return NULL;
+  /* Several blanks are one separator.  */
+  for (i = n = 0; argv[i]; i++)
+    if (*argv[i])
+      argv[n++] = argv[i];
+  argv[n] = NULL;
+
+  if (!n || pipe2 (fds, O_CLOEXEC))
+    {
+      err = n? errno : ENOENT;
+      xfree (argv);
+      gpg_err_set_errno (err);
+      return NULL;
+    }
+  fp = fdopen (fds[0], "r");
+  if (!fp)
+    err = errno;
+  else if (!(err = posix_spawn_file_actions_init (&actions)))
+    {
+      err = posix_spawn_file_actions_adddup2 (&actions, fds[1], 1);
+      if (!err)
+        err = posix_spawnp (r_pid, argv[0], &actions, NULL, argv, environ);
+      posix_spawn_file_actions_destroy (&actions);
+    }
+  close (fds[1]);
+  xfree (argv);
+  if (err)
+    {
+      if (fp)
+        fclose (fp);
+      else
+        close (fds[0]);
+      gpg_err_set_errno (err);
+      return NULL;
+    }
+  return fp;
+}
+
+
 /* Handle an Inquire from the server.  Return False if it could not be
    handled; in this case the caller shll complete the operation.  LINE
    is the complete line as received from the server.  This function
@@ -2030,8 +2087,8 @@ handle_inquire (assuan_context_t ctx, char *line)
 {
   const char *name;
   definq_t d;
-  /* FIXME: Due to the use of popen we can't easily switch to estream.  */
   FILE *fp = NULL;
+  pid_t pid;
   char buffer[1024];
   int rc, n;
   int cancelled = 0;
@@ -2079,7 +2136,7 @@ handle_inquire (assuan_context_t ctx, char *line)
     {
       if (d->is_prog)
         {
-          fp = popen (d->file, "r");
+          fp = start_prog (d->file, &pid);
           if (!fp)
             log_error ("error executing '%s': %s\n",
                        d->file, strerror (errno));
@@ -2116,7 +2173,10 @@ handle_inquire (assuan_context_t ctx, char *line)
     ;
   else if (d->is_prog)
     {
-      if (pclose (fp))
+      int status;
+
+      fclose (fp);
+      if (waitpid (pid, &status, 0) != pid || status)
         cancelled = 1;
     }
   else

@@ -62,6 +62,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "scdaemon.h"
 #include "../common/util.h"
@@ -2065,9 +2066,11 @@ get_public_key (app_t app, int keyno)
 
       char fpr[41];
       char *hexkeyid;
-      char *command = NULL;
+      const char *argv[] = { "--list-keys", "--with-colons",
+                             "--with-key-data", fpr, NULL };
+      gpgrt_process_t proc;
+      int fd;
       FILE *fp;
-      int ret;
 
       buffer = NULL; /* We don't need buffer.  */
 
@@ -2080,26 +2083,27 @@ get_public_key (app_t app, int keyno)
         }
       hexkeyid = fpr + 24;
 
-      ret = gpgrt_asprintf
-        (&command, "%s --list-keys --with-colons --with-key-data '%s'",
-         gnupg_module_name (GNUPG_MODULE_NAME_GPG), fpr);
-      if (ret < 0)
+      err = gpgrt_process_spawn (gnupg_module_name (GNUPG_MODULE_NAME_GPG),
+                                 argv, GPGRT_PROCESS_STDOUT_PIPE, NULL, &proc);
+      if (err)
         {
-          err = gpg_error_from_syserror ();
-          goto leave;
-        }
-
-      fp = popen (command, "r");
-      xfree (command);
-      if (!fp)
-        {
-          err = gpg_error_from_syserror ();
           log_error ("running gpg failed: %s\n", gpg_strerror (err));
           goto leave;
         }
-
-      err = retrieve_key_material (fp, hexkeyid, &m, &mlen, &e, &elen);
-      pclose (fp);
+      gpgrt_process_get_fds (proc, 0, NULL, &fd, NULL);
+      fp = fdopen (fd, "r");
+      if (fp)
+        {
+          err = retrieve_key_material (fp, hexkeyid, &m, &mlen, &e, &elen);
+          fclose (fp);
+        }
+      else
+        {
+          err = gpg_error_from_syserror ();
+          close (fd);
+        }
+      gpgrt_process_wait (proc, 1);
+      gpgrt_process_release (proc);
       if (err)
         {
           log_error ("error while retrieving key material through pipe: %s\n",
