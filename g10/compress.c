@@ -71,10 +71,11 @@ get_bz2_filter (const char *feature)
   return filter;
 }
 
+/* Return true if there is BZIP2; FEATURE is as above.  */
 int
-have_compress_bz2 (void)
+have_compress_bz2 (const char *feature)
 {
-  return !!get_bz2_filter (NULL);
+  return !!get_bz2_filter (feature);
 }
 
 #ifdef HAVE_ZIP
@@ -394,7 +395,7 @@ push_compress_filter2(IOBUF out,compress_filter_context_t *zfx,
 #endif
 
     case COMPRESS_ALGO_BZIP2:
-      /* (check_compress_algo has said that it is there.)  */
+      /* (Whoever chose ALGO has asked check_compress_algo.)  */
       iobuf_push_filter2 (out, get_bz2_filter ("BZIP2"), zfx, rel);
       err = 0;
       break;

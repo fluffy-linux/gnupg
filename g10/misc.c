@@ -1380,7 +1380,7 @@ check_compress_algo(int algo)
     case 1:
     case 2: return 0;
 #endif
-    case 3: return have_compress_bz2 ()? 0 : GPG_ERR_COMPR_ALGO;
+    case 3: return have_compress_bz2 (NULL)? 0 : GPG_ERR_COMPR_ALGO;
     default: return GPG_ERR_COMPR_ALGO;
     }
 }
@@ -1403,12 +1403,17 @@ default_cipher_algo(void)
 int
 default_compress_algo(void)
 {
+  const prefitem_t *pref;
+
   if(opt.compress_algo!=-1)
     return opt.compress_algo;
-  else if(opt.personal_compress_prefs)
-    return opt.personal_compress_prefs[0].value;
-  else
-    return DEFAULT_COMPRESS_ALGO;
+
+  /* The first that is there: the library for BZIP2 may not be.  */
+  for (pref = opt.personal_compress_prefs; pref && pref->type; pref++)
+    if (!check_compress_algo (pref->value))
+      return pref->value;
+
+  return DEFAULT_COMPRESS_ALGO;
 }
 
 

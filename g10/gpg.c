@@ -4129,7 +4129,11 @@ main (int argc, char **argv)
 	opt.compress_algo = string_to_compress_algo(compress_algo_string);
 	xfree(compress_algo_string); compress_algo_string = NULL;
 	if( check_compress_algo(opt.compress_algo) )
-          log_error(_("selected compression algorithm is invalid\n"));
+          {
+            if (opt.compress_algo == COMPRESS_ALGO_BZIP2)
+              have_compress_bz2 ("BZIP2");
+            log_error(_("selected compression algorithm is invalid\n"));
+          }
     }
     if( cert_digest_string ) {
 	opt.cert_digest_algo = string_to_digest_algo (cert_digest_string);
